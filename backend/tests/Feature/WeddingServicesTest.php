@@ -40,6 +40,20 @@ class WeddingServicesTest extends TestCase
         Storage::disk('public')->assertExists(substr($url, strlen('/storage/')));
     }
 
+    public function test_an_uploaded_picture_is_named_by_its_content(): void
+    {
+        Storage::fake('public');
+        $picture = UploadedFile::fake()->image('hero.png');
+
+        $url = $this->actingAs(User::factory()->create(), 'sanctum')
+            ->postJson('/api/upload', ['image' => new UploadedFile($picture->getRealPath(), 'hero.txt', 'image/png', null, true)])
+            ->assertOk()
+            ->json('data.url');
+
+        $this->assertStringEndsWith('.png', $url);
+        Storage::disk('public')->assertExists(substr($url, strlen('/storage/')));
+    }
+
     public function test_live_updates_broadcast_on_the_weddings_own_channels(): void
     {
         $content = PageContent::create(['section_key' => 'home_hero', 'content' => ['title' => 'Hi']]);
