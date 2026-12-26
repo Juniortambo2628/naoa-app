@@ -1,0 +1,26 @@
+# Naoa: rules and progress
+
+This repository started on 26 December 2026 as a clean copy, without the earlier history. It is public: never commit a real person's name, phone, account number or message, a password or key, or business plans.
+
+**Rules for working on Naoa:**
+- Work on a branch and open a pull request; never push to `main`.
+- Update this file in every commit that starts or finishes a task.
+- Copy and UI text in plain, friendly English (British spelling: "programme", "colour"); no jargon to couples.
+- Every write in admin pages goes through `useAdminAction` (a test, `src/hooks/adminWrites.test.js`, fails otherwise). Read-only service methods must start with `get`, `download`, `export`, `search`… to count as reads.
+- Run before committing: `php artisan test` and `vendor/bin/pint --dirty` in `backend/`; `npx eslint src`, `npx vitest run`, `npm run build` in `frontend/`. For UI work, also check it in a browser (desktop and phone width).
+
+**Things that will trip you up (learned the hard way):**
+- `useAdminAction(fn, opts)` returns `{ run, pending, isPending(key), allowed }` — there is no `loading`. `run` returns the axios response; the axios interceptor already unwraps `{success, data}`, so the payload is `res.data`. Pass `rethrow: true` when a form must stay open on failure.
+- Name clashes already in the codebase: `CalendarController` is the guests' .ics download (the planning calendar is `PlanCalendarController`); `TeamController`/`teamService` are a planner's staff (the wedding team is `WeddingTeamController`/`weddingTeamService`). Before creating any file, check it doesn't exist — a full-file write once overwrote `CalendarController` and had to be restored from git.
+- ESLint's react-refresh rule rejects non-component exports from `.jsx` component files; put constants/helpers in a separate `.js` file.
+- `framer-motion` owns the floating toolbar wrapper's `transform`; move it with the CSS `translate` property instead.
+- Playwright in cloud sessions: the project's Playwright expects a different Chromium build than the one installed. Use `PLAYWRIGHT_CHROMIUM=/opt/pw-browsers/chromium npm run test:visual` (the full visual suite takes a while; run it in the background). For ad-hoc browser checks, `require('playwright')` with `chromium.launch()` works as is.
+- In ad-hoc browser checks the kit's `AdminSelect` labels may not resolve with `getByLabel`; target `form select` by position. The dashboard shows a welcome tour and a cookie banner on first visit; set `localStorage` `admin-tutorial-complete=true` and `cookie-consent=accepted` first.
+- Composer downloads from GitHub can fail behind the proxy; retrying falls back to git sources and works.
+- Automatic document reading needs `ANTHROPIC_API_KEY` in `backend/.env` (model `claude-opus-5-5`, effort medium, via the Anthropic PHP SDK beta messages API with structured outputs). There is no key in this project yet, so live reading of documents and screenshots has never been tried; tests use `tests/Fakes/FakeDocumentReader.php`.
+- Local browser checks: backend `php artisan serve --port=8005`, frontend `npx vite --port 5179` (Vite proxies `/api` to 8005), then open `/w/<wedding-slug>/admin/dashboard/...` with an `auth_token` in localStorage. Use an SQLite database for this; seed a wedding and a user token with `php artisan tinker`.
+
+## RSVP reminders (by email: on; on WhatsApp: built, switched off)
+
+A guest who hasn't answered can ask, under the RSVP form, for one reminder: they give their own email address (or, once WhatsApp is switched on, their number) and tick yes (`components/RsvpReminder.jsx`, `App\Support\RsvpReminder`). `rsvps:remind` (10:00 Kenyan time) sends it a week before the date to reply by (a month before the wedding), or two days after they asked if that is later; an email that fails is tried again the next day. The email and phone the couple typed are never used. What the guest gave is kept encrypted, given to nobody, and deleted once used, answered or no longer needed. The couple sees only that a guest asked. Turning WhatsApp on: [whatsapp.md](whatsapp.md). Kevin wants no paid services for now (26 December 2026), so it stays off. Tests: `RsvpReminderTest`, `RsvpReminder.test.jsx`.
+

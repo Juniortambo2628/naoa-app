@@ -1,0 +1,54 @@
+# Root Node
+node_modules/
+dist/
+build/
+.DS_Store
+.env
+.env.*
+production.env
+*.env
+*.sql
+github-actions-naoa
+github-actions-naoa.pub
+
+# Backend (Laravel)
+backend/.env
+backend/vendor/
+backend/storage/*.key
+backend/storage/framework/cache/data/*
+backend/storage/framework/sessions/*
+backend/storage/framework/views/*
+backend/storage/logs/*
+backend/bootstrap/cache/*
+backend/public/storage
+backend/public/hot
+
+# Frontend (React/Vite)
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.local
+frontend/.env.*.local
+
+# Scratch / debug artifacts (one-off scripts & dumps, never committed)
+debug_output*.txt
+db_show.txt
+routes.json
+rsvp_test.json
+info_output.html
+tmp_replace.js
+
+# IDEs
+.vscode/
+.idea/
+.vs/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Local Playwright override (pre-installed browser)
+frontend/playwright.local.config.mjs
+frontend/tests/visual/test-results/
+frontend/playwright-report/

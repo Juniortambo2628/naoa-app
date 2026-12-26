@@ -1,0 +1,12 @@
+{
+  "name": "Naoa — wedding planning",
+  "short_name": "Naoa",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#18110A",
+  "theme_color": "#A67B5B",
+  "icons": [
+    { "src": "/brand/favicon-dark-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/brand/favicon-dark-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

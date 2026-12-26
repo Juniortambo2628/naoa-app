@@ -1,0 +1,53 @@
+<?php
+
+namespace App\Http\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class GuestResource extends JsonResource
+{
+    /**
+     * Transform the resource into an array.
+     *
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'email' => $this->email,
+            'phone' => $this->phone,
+            'group' => $this->group,
+            'plus_ones_allowed' => $this->plus_ones_allowed,
+            'parent_guest_id' => $this->parent_guest_id,
+            'unique_code' => $this->unique_code,
+            'table_id' => $this->table_id,
+            'song_request' => $this->song_request,
+            'qr_code' => $this->qr_code,
+            'checked_in_at' => $this->checked_in_at,
+            'rsvp_status' => $this->rsvp_status,
+            'rsvp_message' => $this->rsvp_message,
+            'dietary_notes' => $this->dietary_notes,
+            'invitation_via' => $this->invitation_via,
+            'save_the_date_method' => $this->save_the_date_method,
+            // They asked for a reminder to RSVP (the address or number for it is theirs alone).
+            'asked_for_reminder' => $this->reminder_agreed_at !== null && $this->rsvp_status === 'pending',
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
+
+            // Relationships
+            'invitation' => $this->whenLoaded('invitation'),
+            'plus_ones' => $this->whenLoaded('plusOnes'),
+            'parent_guest' => $this->whenLoaded('parentGuest'),
+            'table' => $this->whenLoaded('table'),
+            // The events this guest is invited to, with their answer for each
+            // (load eventGuests.event).
+            'events' => $this->whenLoaded('eventGuests', fn () => $this->eventGuests
+                ->filter(fn ($row) => $row->event)
+                ->map(fn ($row) => $this->resource->attendanceFor($row->event, $row))
+                ->values()),
+        ];
+    }
+}

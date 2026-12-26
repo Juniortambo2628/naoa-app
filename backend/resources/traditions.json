@@ -1,0 +1,1007 @@
+[
+  {
+    "slug": "kikuyu",
+    "name": "Kikuyu",
+    "language": "ki",
+    "depth": "full",
+    "stages": [
+      {
+        "key": "kikuyu:kumenya-mucii",
+        "name": "Kumenya mũciĩ",
+        "meaning": "Getting to know the bride’s home",
+        "event": {
+          "invitees": "families",
+          "hostedAt": "bride_home",
+          "bring": [
+            "Njohi ya njũrio or gifts for the bride’s family"
+          ]
+        }
+      },
+      {
+        "key": "kikuyu:kuhanda-ithigi",
+        "name": "Kũhanda ithigi",
+        "meaning": "“Planting the branch”: the bride is spoken for",
+        "event": {
+          "invitees": "families",
+          "hostedAt": "bride_home"
+        }
+      },
+      {
+        "key": "kikuyu:ruracio",
+        "name": "Ruracio",
+        "meaning": "Bride-wealth negotiation and payment",
+        "event": {
+          "invitees": "families",
+          "hostedAt": "bride_home",
+          "bring": [
+            "Bride-wealth contributions agreed by the elders"
+          ]
+        }
+      },
+      {
+        "key": "kikuyu:itara",
+        "name": "Itara",
+        "meaning": "The bride’s family visits the groom’s home",
+        "event": {
+          "invitees": "families",
+          "hostedAt": "groom_home"
+        }
+      },
+      {
+        "key": "kikuyu:ngurario",
+        "name": "Ngurario",
+        "meaning": "The final rite that seals the marriage",
+        "event": {
+          "invitees": "all",
+          "dressCode": "Traditional attire welcome"
+        }
+      }
+    ]
+  },
+  {
+    "slug": "luo",
+    "name": "Luo",
+    "language": "luo",
+    "depth": "full",
+    "stages": [
+      {
+        "key": "luo:jagam",
+        "name": "Jagam",
+        "meaning": "The go-between",
+        "event": {
+          "invitees": "elders",
+          "hostedAt": "bride_home"
+        }
+      },
+      {
+        "key": "luo:ngeyo-dala",
+        "name": "Ng’eyo dala",
+        "meaning": "Knowing the home",
+        "event": {
+          "invitees": "families",
+          "hostedAt": "bride_home",
+          "bring": [
+            "A modest gift such as sugar, tea or bread"
+          ]
+        }
+      },
+      {
+        "key": "luo:ayie",
+        "name": "Ayie",
+        "meaning": "The mother’s consent",
+        "event": {
+          "invitees": "families",
+          "hostedAt": "bride_home",
+          "bring": [
+            "Envelopes for the named relatives"
+          ]
+        }
+      },
+      {
+        "key": "luo:nyombo",
+        "name": "Nyombo (keny)",
+        "meaning": "The cattle bride wealth",
+        "event": {
+          "invitees": "families",
+          "hostedAt": "bride_home"
+        }
+      },
+      {
+        "key": "luo:meko",
+        "name": "Meko",
+        "meaning": "Taking the bride to her new home",
+        "event": {
+          "invitees": "all",
+          "hostedAt": "bride_home"
+        }
+      },
+      {
+        "key": "luo:riso",
+        "name": "Riso",
+        "meaning": "Identifying the bride",
+        "event": null
+      }
+    ]
+  },
+  {
+    "slug": "luhya",
+    "name": "Luhya",
+    "language": "luy",
+    "depth": "full",
+    "stages": [
+      {
+        "key": "luhya:courtship",
+        "name": "Courtship",
+        "meaning": "A family affair",
+        "event": null
+      },
+      {
+        "key": "luhya:khuchukhira",
+        "name": "Khuchukhira",
+        "meaning": "The formal introduction",
+        "event": {
+          "invitees": "families",
+          "hostedAt": "bride_home",
+          "bring": [
+            "Small goodwill gifts: household items, food or drinks"
+          ]
+        }
+      },
+      {
+        "key": "luhya:enganana",
+        "name": "Eng’anana",
+        "meaning": "Bride-wealth negotiation",
+        "event": {
+          "invitees": "elders",
+          "hostedAt": "bride_home"
+        }
+      },
+      {
+        "key": "luhya:khuyaana",
+        "name": "Khuyaana",
+        "meaning": "The pre-wedding blessing at the bride’s home",
+        "event": {
+          "invitees": "all",
+          "hostedAt": "bride_home"
+        }
+      },
+      {
+        "key": "luhya:shiserero",
+        "name": "Shiserero",
+        "meaning": "The wedding day",
+        "event": {
+          "invitees": "all"
+        }
+      }
+    ]
+  },
+  {
+    "slug": "kalenjin",
+    "name": "Kalenjin",
+    "language": "kln",
+    "depth": "full",
+    "stages": [
+      {
+        "key": "kalenjin:kaayaaet-ap-koito",
+        "name": "Kaayaaet’ap koito",
+        "meaning": "The proposal",
+        "event": {
+          "invitees": "elders",
+          "hostedAt": "bride_home",
+          "dressCode": "Ceremonial dress for the elders"
+        }
+      },
+      {
+        "key": "kalenjin:koito",
+        "name": "Koito",
+        "meaning": "Engagement and bride-wealth agreement",
+        "event": {
+          "invitees": "families",
+          "hostedAt": "bride_home"
+        }
+      },
+      {
+        "key": "kalenjin:ratet",
+        "name": "Ratet",
+        "meaning": "The grass-tying",
+        "event": {
+          "invitees": "private"
+        }
+      },
+      {
+        "key": "kalenjin:keeteitei-koroseek",
+        "name": "Keeteitei koroseek",
+        "meaning": "Burning the sacred wands",
+        "event": {
+          "invitees": "private"
+        }
+      },
+      {
+        "key": "kalenjin:tunisiet",
+        "name": "Tunisiet",
+        "meaning": "The public wedding feast",
+        "event": {
+          "invitees": "all"
+        }
+      }
+    ]
+  },
+  {
+    "slug": "kamba",
+    "name": "Kamba",
+    "language": "kam",
+    "depth": "full",
+    "stages": [
+      {
+        "key": "kamba:first-visit",
+        "name": "The first visit",
+        "meaning": "Testing the waters",
+        "event": {
+          "invitees": "elders",
+          "hostedAt": "bride_home",
+          "bring": [
+            "A modest gift"
+          ]
+        }
+      },
+      {
+        "key": "kamba:ntheo",
+        "name": "Ntheo",
+        "meaning": "The engagement oath",
+        "event": {
+          "invitees": "families",
+          "hostedAt": "bride_home",
+          "bring": [
+            "The ntheo goats"
+          ]
+        }
+      },
+      {
+        "key": "kamba:ngasya",
+        "name": "Ngasya",
+        "meaning": "The bride wealth",
+        "event": {
+          "invitees": "families",
+          "hostedAt": "bride_home"
+        }
+      },
+      {
+        "key": "kamba:kulatya-isanduku",
+        "name": "Kulatya isanduku",
+        "meaning": "“Tasting the suitcase”",
+        "event": {
+          "invitees": "families",
+          "hostedAt": "bride_home",
+          "bring": [
+            "The suitcase of gifts for the bride"
+          ]
+        }
+      },
+      {
+        "key": "kamba:mathaa",
+        "name": "Mathaa",
+        "meaning": "Preparing the bride",
+        "event": {
+          "invitees": "women",
+          "hostedAt": "bride_home"
+        }
+      },
+      {
+        "key": "kamba:thasya-mukwa",
+        "name": "Thasya mũkwa",
+        "meaning": "The bride’s procession",
+        "event": {
+          "invitees": "all",
+          "hostedAt": "bride_home",
+          "bring": [
+            "Lessos to spread on the path"
+          ]
+        }
+      },
+      {
+        "key": "kamba:ilute",
+        "name": "Ilute",
+        "meaning": "The grand celebration",
+        "event": {
+          "invitees": "all",
+          "hostedAt": "groom_home",
+          "bring": [
+            "Gifts for the bride"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "slug": "kisii",
+    "name": "Kisii",
+    "language": "guz",
+    "depth": "full",
+    "stages": [
+      {
+        "key": "kisii:endoti",
+        "name": "Endoti",
+        "meaning": "The family investigation",
+        "event": null
+      },
+      {
+        "key": "kisii:esigani",
+        "name": "Esigani",
+        "meaning": "The go-betweens",
+        "event": null
+      },
+      {
+        "key": "kisii:ekeri-boko",
+        "name": "Ekeri-boko",
+        "meaning": "The first formal visit",
+        "event": {
+          "invitees": "families",
+          "hostedAt": "bride_home"
+        }
+      },
+      {
+        "key": "kisii:ogotimia",
+        "name": "Ogotimia",
+        "meaning": "Bride-wealth negotiation",
+        "event": {
+          "invitees": "elders",
+          "hostedAt": "bride_home"
+        }
+      },
+      {
+        "key": "kisii:egesabo",
+        "name": "Egesabo",
+        "meaning": "The pre-wedding feast",
+        "event": {
+          "invitees": "families",
+          "hostedAt": "bride_home"
+        }
+      },
+      {
+        "key": "kisii:egesagane",
+        "name": "Egesagane",
+        "meaning": "The anointing",
+        "event": {
+          "invitees": "all",
+          "hostedAt": "bride_home"
+        }
+      },
+      {
+        "key": "kisii:ekeremo",
+        "name": "Ekeremo",
+        "meaning": "The wedding and procession",
+        "event": {
+          "invitees": "all",
+          "hostedAt": "groom_home",
+          "bring": [
+            "Lessos to spread at the gate"
+          ]
+        }
+      },
+      {
+        "key": "kisii:ogotimia-egetinge",
+        "name": "Ogotimia egetinge",
+        "meaning": "Anklets for the bride",
+        "event": {
+          "invitees": "women",
+          "hostedAt": "groom_home"
+        }
+      }
+    ]
+  },
+  {
+    "slug": "meru",
+    "name": "Meru",
+    "language": "mer",
+    "depth": "full",
+    "stages": [
+      {
+        "key": "meru:nthaka",
+        "name": "Nthaka",
+        "meaning": "Courtship and enquiries",
+        "event": null
+      },
+      {
+        "key": "meru:nthenge",
+        "name": "Nthenge",
+        "meaning": "The goat ceremony and bride wealth",
+        "event": {
+          "invitees": "families",
+          "hostedAt": "bride_home",
+          "bring": [
+            "The nthenge goat and miraa"
+          ]
+        }
+      },
+      {
+        "key": "meru:sunset-union",
+        "name": "The sunset union",
+        "meaning": "The wedding",
+        "event": {
+          "invitees": "all",
+          "hostedAt": "groom_home"
+        }
+      }
+    ]
+  },
+  {
+    "slug": "mijikenda",
+    "name": "Mijikenda",
+    "language": "nyf",
+    "depth": "full",
+    "stages": [
+      {
+        "key": "mijikenda:first-family-visit",
+        "name": "The first family visit",
+        "meaning": "Opening the matter",
+        "event": {
+          "invitees": "families",
+          "hostedAt": "bride_home"
+        }
+      },
+      {
+        "key": "mijikenda:mautu-ni-tototo",
+        "name": "Mautu ni tototo",
+        "meaning": "The groom’s visit",
+        "event": {
+          "invitees": "families",
+          "hostedAt": "bride_home"
+        }
+      },
+      {
+        "key": "mijikenda:kuhaswa",
+        "name": "Kuhaswa",
+        "meaning": "Bride-price agreement",
+        "event": {
+          "invitees": "elders",
+          "hostedAt": "bride_home"
+        }
+      },
+      {
+        "key": "mijikenda:farewell-songs",
+        "name": "Farewell songs",
+        "meaning": "The bride leaves",
+        "event": {
+          "invitees": "families",
+          "hostedAt": "bride_home"
+        }
+      },
+      {
+        "key": "mijikenda:the-ceremony",
+        "name": "The ceremony",
+        "meaning": "Gifts and blessings",
+        "event": {
+          "invitees": "all",
+          "bring": [
+            "Gifts the in-laws ask for, such as a blanket or a kanga"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "slug": "taita",
+    "name": "Taita",
+    "language": "dav",
+    "depth": "full",
+    "stages": [
+      {
+        "key": "taita:investigations",
+        "name": "Investigations",
+        "meaning": "The uncle looks into the family",
+        "event": null
+      },
+      {
+        "key": "taita:dacha-roghua",
+        "name": "Dacha roghua",
+        "meaning": "The women’s visit",
+        "event": {
+          "invitees": "women",
+          "hostedAt": "bride_home",
+          "bring": [
+            "A basket (kidasi) of flour and treats"
+          ]
+        }
+      },
+      {
+        "key": "taita:setting-the-day",
+        "name": "Setting the day",
+        "meaning": "Agreeing when to negotiate",
+        "event": {
+          "invitees": "elders",
+          "hostedAt": "bride_home"
+        }
+      },
+      {
+        "key": "taita:wupe",
+        "name": "Wupe",
+        "meaning": "The negotiation",
+        "event": {
+          "invitees": "elders",
+          "hostedAt": "bride_home"
+        }
+      },
+      {
+        "key": "taita:sending-the-mahari",
+        "name": "Sending the mahari",
+        "meaning": "Paying the bride wealth",
+        "event": {
+          "invitees": "families",
+          "hostedAt": "bride_home"
+        }
+      },
+      {
+        "key": "taita:kudukwa-kimwai",
+        "name": "Kudukwa kimwai",
+        "meaning": "The bride’s “capture” and wedding",
+        "event": {
+          "invitees": "all"
+        }
+      },
+      {
+        "key": "taita:kurugha-munyango",
+        "name": "Kurugha munyango",
+        "meaning": "“Closing the door”",
+        "event": {
+          "invitees": "families",
+          "hostedAt": "groom_home",
+          "bring": [
+            "Gifts for the bride"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "slug": "swahili",
+    "name": "Swahili",
+    "language": "sw",
+    "depth": "full",
+    "stages": [
+      {
+        "key": "swahili:kuposa",
+        "name": "Kuposa",
+        "meaning": "The formal proposal",
+        "event": {
+          "invitees": "families",
+          "hostedAt": "bride_home",
+          "bring": [
+            "Dates (tende)"
+          ]
+        }
+      },
+      {
+        "key": "swahili:kisomo",
+        "name": "Kisomo",
+        "meaning": "Quran recitation for the couple",
+        "event": {
+          "invitees": "families",
+          "hostedAt": "bride_home",
+          "dressCode": "Modest dress"
+        }
+      },
+      {
+        "key": "swahili:kupeana-mikono",
+        "name": "Kupeana mikono",
+        "meaning": "Engagement and mahari",
+        "event": {
+          "invitees": "families",
+          "hostedAt": "bride_home"
+        }
+      },
+      {
+        "key": "swahili:usiku-wa-henna",
+        "name": "Usiku wa henna, kupamba",
+        "meaning": "Women’s celebrations",
+        "event": {
+          "invitees": "women",
+          "hostedAt": "bride_home"
+        }
+      },
+      {
+        "key": "swahili:nikah",
+        "name": "Nikah",
+        "meaning": "The marriage contract",
+        "event": {
+          "invitees": "families",
+          "hostedAt": "venue",
+          "dressCode": "Modest dress"
+        }
+      },
+      {
+        "key": "swahili:walima",
+        "name": "Kushika mlango, walima",
+        "meaning": "Send-off and feast",
+        "event": {
+          "invitees": "all",
+          "hostedAt": "venue"
+        }
+      }
+    ]
+  },
+  {
+    "slug": "somali",
+    "name": "Somali",
+    "language": "so",
+    "depth": "full",
+    "stages": [
+      {
+        "key": "somali:soo-doonis",
+        "name": "Soo doonis",
+        "meaning": "The formal proposal",
+        "event": {
+          "invitees": "elders",
+          "hostedAt": "bride_home"
+        }
+      },
+      {
+        "key": "somali:gabaati",
+        "name": "Gabaati, yarad and meher",
+        "meaning": "The gifts",
+        "event": {
+          "invitees": "families",
+          "hostedAt": "bride_home"
+        }
+      },
+      {
+        "key": "somali:nikaah",
+        "name": "Nikaah",
+        "meaning": "The Islamic marriage contract",
+        "event": {
+          "invitees": "families",
+          "hostedAt": "venue",
+          "dressCode": "Modest dress"
+        }
+      },
+      {
+        "key": "somali:aroos",
+        "name": "Aroos",
+        "meaning": "The wedding celebration",
+        "event": {
+          "invitees": "all",
+          "hostedAt": "venue",
+          "dressCode": "Festive and formal"
+        }
+      },
+      {
+        "key": "somali:toddobobax",
+        "name": "Toddobobax",
+        "meaning": "The seventh day",
+        "event": {
+          "invitees": "families",
+          "hostedAt": "groom_home"
+        }
+      },
+      {
+        "key": "somali:xeedho-fur",
+        "name": "Xeedho-fur",
+        "meaning": "Opening the xeedho",
+        "event": {
+          "invitees": "families",
+          "hostedAt": "groom_home"
+        }
+      }
+    ]
+  },
+  {
+    "slug": "borana",
+    "name": "Borana",
+    "language": "om",
+    "depth": "full",
+    "stages": [
+      {
+        "key": "borana:the-flower",
+        "name": "The “flower”",
+        "meaning": "Opening gift",
+        "event": {
+          "invitees": "families",
+          "hostedAt": "bride_home",
+          "bring": [
+            "Coffee"
+          ]
+        }
+      },
+      {
+        "key": "borana:gabbarri",
+        "name": "Gabbarri",
+        "meaning": "Bride wealth and consent",
+        "event": {
+          "invitees": "families",
+          "hostedAt": "bride_home"
+        }
+      },
+      {
+        "key": "borana:gabbaraa",
+        "name": "Gabbaraa",
+        "meaning": "The handover",
+        "event": {
+          "invitees": "all",
+          "hostedAt": "bride_home"
+        }
+      },
+      {
+        "key": "borana:mana-fuudhuu",
+        "name": "Mana fuudhuu",
+        "meaning": "Setting up the home",
+        "event": {
+          "invitees": "all",
+          "hostedAt": "groom_home",
+          "bring": [
+            "Household gifts"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "slug": "maasai",
+    "name": "Maasai",
+    "language": "mas",
+    "depth": "full",
+    "stages": [
+      {
+        "key": "maasai:honey-and-milk",
+        "name": "Honey and milk",
+        "meaning": "Opening the talks",
+        "event": {
+          "invitees": "women",
+          "hostedAt": "bride_home",
+          "bring": [
+            "Honey and milk"
+          ]
+        }
+      },
+      {
+        "key": "maasai:aadung-inkishu",
+        "name": "Aadung inkishu",
+        "meaning": "Agreeing the cattle",
+        "event": {
+          "invitees": "elders",
+          "hostedAt": "bride_home"
+        }
+      },
+      {
+        "key": "maasai:preparing-the-bride",
+        "name": "Preparing the bride",
+        "meaning": "Counsel and beadwork",
+        "event": {
+          "invitees": "women",
+          "hostedAt": "bride_home"
+        }
+      },
+      {
+        "key": "maasai:head-shaving",
+        "name": "Head-shaving",
+        "meaning": "A new stage of life",
+        "event": null
+      },
+      {
+        "key": "maasai:enkiama",
+        "name": "Enkiama",
+        "meaning": "The wedding day",
+        "event": {
+          "invitees": "all",
+          "hostedAt": "bride_home"
+        }
+      },
+      {
+        "key": "maasai:enoyie",
+        "name": "Enoyie",
+        "meaning": "Welcome to the new home",
+        "event": {
+          "invitees": "families",
+          "hostedAt": "groom_home"
+        }
+      }
+    ]
+  },
+  {
+    "slug": "samburu",
+    "name": "Samburu",
+    "language": "saq",
+    "depth": "full",
+    "stages": [
+      {
+        "key": "samburu:negotiation",
+        "name": "Negotiation",
+        "meaning": "By the elders",
+        "event": {
+          "invitees": "elders",
+          "hostedAt": "bride_home"
+        }
+      },
+      {
+        "key": "samburu:grooms-arrival",
+        "name": "The groom’s arrival",
+        "meaning": "Coming for the bride",
+        "event": {
+          "invitees": "families",
+          "hostedAt": "bride_home"
+        }
+      },
+      {
+        "key": "samburu:presentation",
+        "name": "Presentation",
+        "meaning": "Dressing the couple",
+        "event": null
+      },
+      {
+        "key": "samburu:handover",
+        "name": "The handover",
+        "meaning": "Witnessed by elders",
+        "event": {
+          "invitees": "all",
+          "hostedAt": "bride_home"
+        }
+      },
+      {
+        "key": "samburu:milk-departure",
+        "name": "The milk departure",
+        "meaning": "Leaving with a blessing",
+        "event": null
+      }
+    ]
+  },
+  {
+    "slug": "turkana",
+    "name": "Turkana",
+    "language": "tuv",
+    "depth": "full",
+    "stages": [
+      {
+        "key": "turkana:emalas",
+        "name": "Emalas",
+        "meaning": "Agreeing to marry",
+        "event": null
+      },
+      {
+        "key": "turkana:bride-wealth",
+        "name": "Bride wealth",
+        "meaning": "Livestock",
+        "event": {
+          "invitees": "elders",
+          "hostedAt": "bride_home"
+        }
+      },
+      {
+        "key": "turkana:bull-ritual",
+        "name": "The bull ritual",
+        "meaning": "Strength and solidarity",
+        "event": {
+          "invitees": "all"
+        }
+      },
+      {
+        "key": "turkana:taking-the-bride",
+        "name": "Taking the bride",
+        "meaning": "A staged departure",
+        "event": null
+      },
+      {
+        "key": "turkana:elders-blessing",
+        "name": "Elders’ blessing",
+        "meaning": "The final rites",
+        "event": {
+          "invitees": "families"
+        }
+      }
+    ]
+  },
+  {
+    "slug": "rendille",
+    "name": "Rendille",
+    "language": "rel",
+    "depth": "brief",
+    "stages": [
+      {
+        "key": "rendille:arrangement",
+        "name": "Arrangement",
+        "meaning": "Between families",
+        "event": null
+      },
+      {
+        "key": "rendille:bride-wealth",
+        "name": "Bride wealth",
+        "meaning": "Livestock",
+        "event": {
+          "invitees": "elders",
+          "hostedAt": "bride_home"
+        }
+      },
+      {
+        "key": "rendille:the-wedding",
+        "name": "The wedding",
+        "meaning": "Blessing and a new house",
+        "event": {
+          "invitees": "all"
+        }
+      }
+    ]
+  },
+  {
+    "slug": "teso",
+    "name": "Teso",
+    "language": "teo",
+    "depth": "brief",
+    "stages": [
+      {
+        "key": "teso:bride-wealth",
+        "name": "Bride wealth",
+        "meaning": "Cattle and goats",
+        "event": {
+          "invitees": "elders",
+          "hostedAt": "bride_home"
+        }
+      }
+    ]
+  },
+  {
+    "slug": "pokot",
+    "name": "Pokot",
+    "language": "pko",
+    "depth": "brief",
+    "stages": [
+      {
+        "key": "pokot:agreeing-the-gifts",
+        "name": "Agreeing the gifts",
+        "meaning": "Before the bride moves",
+        "event": {
+          "invitees": "elders",
+          "hostedAt": "bride_home"
+        }
+      }
+    ]
+  },
+  {
+    "slug": "kuria",
+    "name": "Kuria",
+    "language": "kuj",
+    "depth": "brief",
+    "stages": [
+      {
+        "key": "kuria:bride-wealth",
+        "name": "Bride wealth",
+        "meaning": "Cattle",
+        "event": {
+          "invitees": "elders",
+          "hostedAt": "bride_home"
+        }
+      }
+    ]
+  },
+  {
+    "slug": "kenyan-asian",
+    "name": "Kenyan Asian",
+    "language": "gu",
+    "depth": "full",
+    "stages": [
+      {
+        "key": "kenyan-asian:hindu",
+        "name": "Hindu",
+        "meaning": "Saptapadi",
+        "event": {
+          "invitees": "all",
+          "hostedAt": "venue"
+        }
+      },
+      {
+        "key": "kenyan-asian:sikh",
+        "name": "Sikh",
+        "meaning": "Anand Karaj",
+        "event": {
+          "invitees": "all",
+          "hostedAt": "venue"
+        }
+      },
+      {
+        "key": "kenyan-asian:ismaili",
+        "name": "Ismaili",
+        "meaning": "Nikah",
+        "event": {
+          "invitees": "all",
+          "hostedAt": "venue"
+        }
+      }
+    ]
+  }
+]

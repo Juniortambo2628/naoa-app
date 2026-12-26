@@ -1,0 +1,59 @@
+# Deploys Naoa to the Hestia VPS (naoa.okjtech.co.ke) with the OKJT deploy kit,
+# after CI passes on main. The Laravel API (backend/) and the React app
+# (frontend/) ship as one release on one domain: the kit builds frontend/ and
+# copies it into backend/public/ (see OKJT deploy-kit/README.md, "spa_dir").
+#
+# CI can finish out of order when changes are merged close together. A version
+# is left out when a newer one has already passed, so an older version never
+# replaces a newer one. A deploy started by hand always runs.
+#
+# Runs only once the repository variable DEPLOY_ENABLED is "true" (set it after
+# the VPS site and secrets exist — see DEPLOYMENT.md), or by hand.
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  newest:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (vars.DEPLOY_ENABLED == 'true' && github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      outdated: ${{ steps.newest.outputs.outdated }}
+    steps:
+      # Checked here, before the deploy joins the queue: GitHub keeps only the
+      # last one waiting, so an outdated deploy in the queue would cancel a
+      # newer one.
+      - name: Check no newer version has passed
+        id: newest
+        uses: Juniortambo2628/OKJT/deploy-kit/actions/newest@main
+
+  deploy:
+    needs: newest
+    if: needs.newest.outputs.outdated != 'true'
+    uses: Juniortambo2628/OKJT/.github/workflows/deploy-laravel.yml@main
+    with:
+      domain: naoa.okjtech.co.ke
+      app_name: naoa
+      app_dir: backend
+      ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      build_assets: false
+      spa_dir: frontend
+      health_path: /up
+    secrets:
+      VPS_HOST: ${{ secrets.VPS_HOST }}
+      VPS_PORT: ${{ secrets.VPS_PORT }}
+      VPS_USER: ${{ secrets.VPS_USER }}
+      VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+      VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+      ENV_FILE: ${{ secrets.PROD_ENV }}
+      SPA_ENV: ${{ secrets.FRONTEND_ENV }}

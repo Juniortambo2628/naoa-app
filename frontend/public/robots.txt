@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /sign-in
+Disallow: /sign-up
+Disallow: /new-wedding
+Disallow: /weddings
+Disallow: /billing
+Disallow: /console
+Disallow: /team
+Disallow: /accept-invite
+Disallow: /w/
+
+Sitemap: https://naoa.okjtech.co.ke/sitemap.xml

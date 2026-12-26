@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-dark-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/brand/favicon-dark-180.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#A67B5B" />
+    <!-- Light by design, with a dark mode on the marketing pages (okjt.config.js theme.dark). Browsers that darken pages themselves keep these colours. -->
+    <meta name="color-scheme" content="only light" />
+    <!-- Opens a marketing page in the visitor's saved or device mode, and the dashboard in the mode the person chose, before it draws; the same tests as src/colorModeScope.js (DARK_PAGES, DASHBOARD_PAGES). -->
+    <script>(function(){try{var p=/^\/(features|for-couples|for-planners|traditions(\/[^/]+)?|vendors(\/[^/]+)?|terms|privacy|community-guidelines)?\/?$/;var d=/^\/w\/[^/]+\/admin\/dashboard(\/|$)/.test(location.pathname);if(!d&&!p.test(location.pathname))return;var m=null;try{m=localStorage.getItem('okjt-color-mode')}catch(e){}if(d){if(m==='dark')document.documentElement.setAttribute('data-theme',m);return}if(m!=='light'&&m!=='dark')m=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':null;if(m)document.documentElement.setAttribute('data-theme',m)}catch(e){}})();</script>
+    <meta name="apple-mobile-web-app-title" content="Naoa" />
+    <meta name="application-name" content="Naoa" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- People can pinch to zoom. iPhones and iPads always allow it, and there maximum-scale only stops the page jumping when a field is tapped. -->
+    <script>if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))document.querySelector('meta[name=viewport]').content+=', maximum-scale=1'</script>
+    
+    <!-- Fonts loaded locally in index.css -->
+    
+    <title>Naoa — wedding planning, together</title>
+    <meta name="description" content="Plan your wedding with Naoa: guests, RSVPs, invitations, seating and a website for your guests, all in one place." />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

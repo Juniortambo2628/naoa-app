@@ -1,0 +1,893 @@
+@import "tailwindcss";
+/* Naoa's theme for the public pages and dashboard, generated from okjt.config.js. */
+@import "./okjt-theme.css";
+@import "leaflet/dist/leaflet.css";
+/* The dashboard's cards as blurred glass; its colours are under "The dashboard's look" below. */
+@import "@okjt/dashboard/glass.css";
+/* The kit's components ship their class names in dist/: let Tailwind see them. */
+@source "../node_modules/@okjt/site/dist";
+@source "../node_modules/@okjt/ui/dist";
+@source "../node_modules/@okjt/dashboard/dist";
+
+/* "fit": desktop viewports tall enough for the fixed-height admin listing
+   layout (AdminPageLayout `fill`), where only the list rows scroll. */
+@custom-variant fit (@media (min-width: 64rem) and (min-height: 40rem));
+
+/* Dialogs and menus of the dashboard's own: solid, so nothing runs behind their words. */
+@utility bg-solid {
+  background-color: var(--okjt-glass-solid, var(--color-surface));
+}
+
+/* Naoa's copper on the sign-in pages (@okjt/dashboard's AuthLayout; it
+   follows the theme where these aren't set). */
+:root {
+  --okjt-auth-glow: #D08A5E;
+  --okjt-auth-focus: #C49274;
+  --okjt-auth-placeholder: #B8A898;
+}
+
+/* Dark mode (the marketing pages' toggle): shadows are black. The kit's
+   cards and Naoa's own tint their shadow with --okjt-shadow (default: ink),
+   and ink is light in dark mode, which made a pale glow round every card.
+   .stay-light panels go back to ink. The dashboard (.admin-theme) keeps its own. */
+:root[data-theme="dark"]:not(.admin-theme) {
+  --okjt-shadow: #000000;
+}
+
+/* Local Fonts */
+@font-face {
+  font-family: 'Great Vibes';
+  src: url('/fonts/great-vibes.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url('/fonts/cormorant-garamond.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Lato';
+  src: url('/fonts/lato-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Montserrat';
+  src: url('/fonts/montserrat.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Wedding Theme - Romantic Blush & Warm Brown (Tailwind CSS v4) */
+@theme {
+  /* Colors - Soft Romantic Palette */
+  --color-blush: #F8E8E0;
+  --color-blush-light: #FDF5F2;
+  --color-blush-dark: #E8C4B8;
+  --color-rose: #D4A59A;
+  --color-rose-gold: #C8A68E;
+  --color-warm-brown: #C09578;
+  --color-copper: #B87333;
+  --color-cream: #FFF9F5;
+  --color-ivory: #FFFEF8;
+  --color-sage: #8B9A7D;
+  --color-sage-light: #C5D4B9;
+  --color-text-dark: #4A3F35;
+  --color-text-light: #6B5D52;
+  --color-text-muted: #8B7B6B;
+  
+  /* Wedding palette (from the couple's colour board) — see utils/weddingPalette.js */
+  --color-palette-cinnamon: #9B4621;
+  --color-palette-forest: #304B3C;
+  --color-palette-rust: #B6400E;
+  --color-palette-olive: #788269;
+  --color-palette-burnt-orange: #BB492E;
+  --color-palette-light-brown: #DDBAA4;
+  --color-palette-cream: #FCEDDA;
+  --color-palette-cream-soft: #FEF6ED;
+
+  /* Typography */
+  --font-script: 'Great Vibes', cursive;
+  --font-serif: 'Cormorant Garamond', serif;
+  --font-sans: 'Lato', sans-serif;
+  /* Naoa's own (marketing) pages: large, light headlines. Loaded by MarketingLayout. */
+  --font-display: 'Manrope Variable', 'Lato', sans-serif;
+  
+  /* Spacing */
+  --section-padding: 5rem;
+  
+  /* Shadows */
+  --shadow-soft: 0 4px 20px rgba(166, 123, 91, 0.1);
+  --shadow-elevated: 0 10px 40px rgba(166, 123, 91, 0.15);
+}
+
+/* Base Styles */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--color-text-dark);
+  background: linear-gradient(180deg, var(--color-ivory) 0%, var(--color-blush-light) 100%);
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+  max-width: 100vw;
+}
+
+/* Typography */
+.font-script {
+  font-family: var(--font-script);
+  font-weight: 400;
+}
+
+.font-serif {
+  font-family: var(--font-serif);
+}
+
+/* The guest site's only: unlayered, these would win over the dashboard's own
+   text colours. :where() keeps their weight as it was. */
+:where(html:not(.admin-theme)) :is(h1, h2, h3) {
+  font-family: var(--font-sans);
+  color: var(--color-warm-brown);
+  font-weight: 500;
+}
+
+:where(html:not(.admin-theme)) :is(h4, h5, h6) {
+  font-family: var(--font-sans);
+  color: var(--color-text-dark);
+  font-weight: 500;
+}
+
+:where(html:not(.admin-theme)) p {
+  color: var(--color-text-light);
+}
+
+/* Container */
+.container-wedding {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+/* Section Styles */
+.section {
+  padding: 5rem 1rem;
+  position: relative;
+}
+
+.section-alt {
+  padding: 5rem 1rem;
+  background: linear-gradient(180deg, var(--color-blush-light) 0%, var(--color-cream) 100%);
+}
+
+/* Buttons: there are no global button classes. Use components/Button.jsx
+   (styles in components/buttonStyles.js) for every button. */
+
+/* Card Styles */
+.card {
+  background: white;
+  border-radius: 20px;
+  padding: 2rem;
+  box-shadow: var(--shadow-soft);
+  transition: all 0.4s ease;
+}
+
+.card:hover {
+  box-shadow: var(--shadow-elevated);
+  transform: translateY(-5px);
+}
+
+.card-elevated {
+  background: white;
+  border-radius: 24px;
+  padding: 2.5rem;
+  box-shadow: var(--shadow-elevated);
+}
+
+/* Glass Effect */
+.glass {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.glass-dark {
+  background: rgba(74, 63, 53, 0.9);
+  backdrop-filter: blur(10px);
+  color: white;
+}
+
+/* Divider with Ornament */
+.divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin: 2rem 0;
+}
+
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  max-width: 100px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-rose-gold), transparent);
+}
+
+/* Form Styles */
+.input-field {
+  width: 100%;
+  padding: 1rem 1.5rem;
+  border-radius: 12px;
+  border: 2px solid var(--color-blush-dark);
+  background: white;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  color: var(--color-text-dark);
+  transition: all 0.3s ease;
+}
+
+.input-field:focus {
+  outline: none;
+  border-color: var(--color-warm-brown);
+  box-shadow: 0 0 0 4px rgba(166, 123, 91, 0.1);
+}
+
+/* Visible keyboard-focus indicator for interactive elements (WCAG 2.4.7).
+   Uses :focus-visible so it only shows for keyboard/AT users, not mouse clicks. */
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--color-warm-brown);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.input-field::placeholder {
+  color: var(--color-text-muted);
+}
+
+.input-label {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--color-text-dark);
+  margin-bottom: 0.5rem;
+}
+
+/* Badge Styles */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 1rem;
+  border-radius: 50px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  background: rgba(166, 123, 91, 0.1);
+  color: var(--color-warm-brown);
+}
+
+.badge-success {
+  background: rgba(139, 154, 125, 0.15);
+  color: var(--color-sage);
+}
+
+/* Hero Overlay */
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, 
+    rgba(255, 249, 245, 0.3) 0%, 
+    rgba(248, 232, 224, 0.5) 50%,
+    rgba(255, 249, 245, 0.7) 100%);
+}
+
+/* Floral Decoration */
+.floral-corner-top-left,
+.floral-corner-top-right,
+.floral-corner-bottom-left,
+.floral-corner-bottom-right {
+  position: absolute;
+  width: 200px;
+  height: 200px;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.floral-corner-top-left {
+  top: 0;
+  left: 0;
+}
+
+.floral-corner-top-right {
+  top: 0;
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.floral-corner-bottom-left {
+  bottom: 0;
+  left: 0;
+  transform: scaleY(-1);
+}
+
+.floral-corner-bottom-right {
+  bottom: 0;
+  right: 0;
+  transform: scale(-1, -1);
+}
+
+/* Ornamental Frame */
+.ornament-frame {
+  position: relative;
+  padding: 3rem;
+}
+
+.ornament-frame::before {
+  content: '';
+  position: absolute;
+  inset: 1rem;
+  border: 1px solid var(--color-rose-gold);
+  border-radius: 20px;
+  pointer-events: none;
+}
+
+/* Circular Image */
+.circle-image {
+  width: 250px;
+  height: 250px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 8px solid white;
+  box-shadow: var(--shadow-elevated);
+}
+
+.circle-frame {
+  position: relative;
+  display: inline-block;
+}
+
+.circle-frame::before {
+  content: '';
+  position: absolute;
+  inset: -15px;
+  border: 2px solid var(--color-rose-gold);
+  border-radius: 50%;
+  animation: rotate 20s linear infinite;
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-15px) rotate(3deg); }
+}
+
+@keyframes sway {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(5deg); }
+}
+
+@keyframes growLeaf {
+  0% {
+    opacity: 0;
+    transform: scale(0) rotate(-45deg);
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+/* Utility Classes */
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.animate-sway {
+  animation: sway 4s ease-in-out infinite;
+}
+
+/* Skeleton Loading */
+.skeleton {
+  background: linear-gradient(90deg, #f0e6e0, #fff9f5, #f0e6e0);
+  background-size: 200% 100%;
+  animation: shimmer 2s linear infinite;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-blush-light);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-rose-gold);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-warm-brown);
+}
+
+/* Hide scrollbar utility */
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Admin sidebar scrollbar */
+.admin-sidebar ::-webkit-scrollbar {
+  width: 6px;
+}
+.admin-sidebar ::-webkit-scrollbar-track {
+  background: #2B221C;
+}
+.admin-sidebar ::-webkit-scrollbar-thumb {
+  background: #4A3F35;
+  border-radius: 3px;
+}
+.admin-sidebar ::-webkit-scrollbar-thumb:hover {
+  background: #6B5D52;
+}
+
+/* FAQ Answer Prose - Word wrap, bullet points, tables */
+.faq-answer-prose,
+.faq-answer-prose p,
+.faq-answer-prose span,
+.faq-answer-prose div,
+.faq-answer-prose li {
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+  white-space: normal !important;
+}
+
+/* Bullet points & numbered lists */
+.faq-answer-prose ul {
+  list-style-type: disc;
+  padding-left: 1.5em;
+  margin: 0.5em 0;
+}
+
+.faq-answer-prose ol {
+  list-style-type: decimal;
+  padding-left: 1.5em;
+  margin: 0.5em 0;
+}
+
+.faq-answer-prose li {
+  display: list-item;
+  margin: 0.25em 0;
+}
+
+.faq-answer-prose ul ul {
+  list-style-type: circle;
+}
+
+.faq-answer-prose ul ul ul {
+  list-style-type: square;
+}
+
+/* Paragraphs */
+.faq-answer-prose p {
+  margin: 0.5em 0;
+}
+
+/* Images */
+.faq-answer-prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
+  margin: 1rem 0;
+}
+
+/* Tables */
+.faq-answer-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  border-radius: 0.5rem;
+  table-layout: auto;
+}
+
+.faq-answer-prose th {
+  border: 1px solid #d6d3d1;
+  background-color: #F8E8E0;
+  padding: 0.75rem;
+  text-align: left;
+  font-weight: 600;
+  color: #8B7B6B;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.faq-answer-prose td {
+  border: 1px solid #d6d3d1;
+  padding: 0.75rem;
+  vertical-align: top;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.faq-answer-prose tr:nth-child(even) {
+  background-color: rgba(255, 249, 245, 0.8);
+}
+
+/* Mobile: compact tables */
+@media (max-width: 768px) {
+  .faq-answer-prose table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 1rem 0;
+    border-radius: 0.5rem;
+    font-size: 0.8rem;
+    border: 1px solid #d6d3d1;
+  }
+
+  .faq-answer-prose th {
+    padding: 0.5rem 0.6rem;
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  .faq-answer-prose td {
+    padding: 0.45rem 0.6rem;
+    font-size: 0.8rem;
+  }
+
+  .faq-answer-prose p {
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  .faq-answer-prose {
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .section {
+    padding: 3rem 1rem;
+  }
+  
+  /* Guest site only: these unlayered sizes would override the admin's
+     Tailwind heading sizes and blow up card/panel titles on phones. */
+  html:not(.admin-theme) h1 {
+    font-size: 2.5rem;
+  }
+
+  html:not(.admin-theme) h2 {
+    font-size: 2rem;
+  }
+  
+  .circle-image {
+    width: 180px;
+    height: 180px;
+  }
+}
+
+/* FilePond Integration */
+.hide-filepond-list .filepond--list-scroller {
+  display: none !important;
+}
+
+/* Upload Placeholder for Gallery Grid */
+.upload-placeholder {
+  position: relative;
+  background: #f8f5f2;
+}
+
+.upload-placeholder-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(2px);
+  padding: 1.5rem;
+  z-index: 10;
+}
+
+.upload-progress-container {
+  width: 100%;
+  height: 6px;
+  background: rgba(166, 123, 91, 0.2);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-top: 0.75rem;
+}
+
+.upload-progress-bar {
+  height: 100%;
+  background: #A67B5B;
+  transition: width 0.3s ease-out;
+}
+
+.upload-placeholder img {
+  filter: blur(4px) grayscale(20%);
+  opacity: 0.6;
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.shimmer-bg {
+  background: linear-gradient(90deg, #f0edea 25%, #f8f5f2 50%, #f0edea 75%);
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite linear;
+}
+
+
+/* Active Element Highlight in Designer */
+.element-active-ring {
+  position: absolute;
+  inset: -4px;
+  border: 2px solid #A67B5B; /* Will be overridden by inline style for multi-color support */
+  border-radius: 4px;
+  pointer-events: none;
+  animation: selection-pulse 2s infinite ease-in-out;
+  z-index: 100;
+  box-shadow: 0 0 10px rgba(166, 123, 91, 0.3);
+}
+
+@keyframes selection-pulse {
+  0%, 100% { opacity: 0.8; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(1.02); }
+}
+
+/* ---- The dashboard's look ------------------------------------------------
+   Mkreativity's arrangement in Naoa's own colours (Kevin, 23 December 2026):
+   blurred glass cards over a warm page, light by default and dark for people
+   who choose it. The glass itself is the kit's (glass.css, imported at the
+   top); these are its colours. Contrast: src/config/contrast.test.js. */
+.admin-theme {
+  /* What the glass blurs: Naoa's cream with copper light. */
+  --naoa-page:
+    radial-gradient(ellipse 55% 45% at 88% 4%, rgb(214 166 132 / 0.24), transparent 75%),
+    radial-gradient(ellipse 50% 50% at 30% 100%, rgb(200 166 142 / 0.26), transparent 75%),
+    linear-gradient(180deg, #FFF9F5 0%, #F6E6DC 100%);
+  --naoa-header: rgb(255 249 245 / 0.86);
+  --okjt-glass: rgb(255 255 255 / 0.58);
+  --okjt-glass-solid: #FFFCFA;
+  --okjt-glass-line: rgb(43 34 28 / 0.1);
+  --okjt-toolbar-bg: rgb(255 252 249 / 0.94);
+  --okjt-toolbar-border: rgb(43 34 28 / 0.12);
+  --okjt-toolbar-glass-shadow: none;
+  --okjt-control-fill: #2B221C;
+  --okjt-control-on-fill: #ffffff;
+  --okjt-badge-risk: #b42318;
+  --okjt-badge-info: #2b6cb0;
+  --okjt-dialog-backdrop: rgb(31 24 19 / 0.5);
+  /* Light greys used for meaningful text fall below WCAG AA on white/cream;
+     darken them here only (Tailwind v4 utilities read these vars). */
+  --color-tone-400: #6e6660; /* 5:1 on the page (was ≈2.5:1) */
+  --color-tone-500: #615a54; /* keeps 400 → 500 → 600 hierarchy */
+  --color-muted: #75675a;
+  /* The same, for the wedding-only components the dashboard shows that still
+     use Tailwind's stone (e.g. LocationPicker in Settings). */
+  --color-stone-400: #6e6660;
+  --color-stone-500: #615a54;
+}
+.admin-theme[data-theme="dark"] {
+  --naoa-page:
+    radial-gradient(ellipse 55% 45% at 88% 4%, rgb(214 166 132 / 0.2), transparent 70%),
+    radial-gradient(ellipse 50% 50% at 30% 100%, rgb(139 94 60 / 0.2), transparent 70%),
+    linear-gradient(180deg, #17110D 0%, #0D0907 100%);
+  --naoa-header: rgb(20 15 11 / 0.8);
+  --okjt-glass: rgb(40 31 24 / 0.56);
+  --okjt-glass-solid: #211912;
+  --okjt-glass-line: rgb(255 238 222 / 0.12);
+  --okjt-toolbar-bg: rgb(26 20 15 / 0.94);
+  --okjt-toolbar-border: rgb(255 238 222 / 0.16);
+  --okjt-toolbar-glass-bg: rgb(26 20 15 / 0.9);
+  --okjt-toolbar-solid-bg: #1A140F;
+  --okjt-toolbar-glass-border: rgb(255 238 222 / 0.16);
+  --okjt-control-fill: #F6EEE6;
+  --okjt-control-on-fill: #2B221C;
+  --okjt-badge-risk: #f0876d;
+  --okjt-badge-info: #8fb8e0;
+  --okjt-dialog-backdrop: rgb(0 0 0 / 0.65);
+  --color-tone-50: rgb(255 238 222 / 0.05);
+  --color-muted: #ae9c8d;
+  --color-tone-400: #a3978d;
+  --color-tone-500: #b3a89e;
+  --color-stone-50: #1f1813; --color-stone-100: #2a211a; --color-stone-200: #3a2f27; --color-stone-300: #4a3d33;
+  --color-stone-400: #a3978d; --color-stone-500: #b3a89e; --color-stone-600: #c9b8a8; --color-stone-700: #e2d4c6;
+  --color-stone-800: #f0e6dc; --color-stone-900: #f6eee6;
+  /* Status colours: the pale fills become tints and their dark words light. */
+  --color-red-50: rgb(240 100 84 / 0.12); --color-red-100: rgb(240 100 84 / 0.18); --color-red-200: rgb(240 100 84 / 0.34); --color-red-300: rgb(240 100 84 / 0.5);
+  --color-red-600: #f3907f; --color-red-700: #f5a294; --color-red-800: #f8b9ae; --color-red-900: #fbd2ca;
+  --color-orange-50: rgb(240 150 80 / 0.12); --color-orange-100: rgb(240 150 80 / 0.18); --color-orange-200: rgb(240 150 80 / 0.34);
+  --color-orange-600: #f0a56c; --color-orange-700: #f3b485; --color-orange-800: #f7c8a4;
+  --color-amber-50: rgb(236 184 88 / 0.12); --color-amber-100: rgb(236 184 88 / 0.18); --color-amber-200: rgb(236 184 88 / 0.34); --color-amber-300: rgb(236 184 88 / 0.5);
+  --color-amber-600: #e9b765; --color-amber-700: #eec480; --color-amber-800: #f3d39f; --color-amber-900: #f7e1bf;
+  --color-green-50: rgb(130 180 110 / 0.12); --color-green-100: rgb(130 180 110 / 0.18); --color-green-200: rgb(130 180 110 / 0.34);
+  --color-green-600: #9cc98a; --color-green-700: #aed49e; --color-green-800: #c4e0b8;
+  --color-emerald-50: rgb(110 185 145 / 0.12); --color-emerald-200: rgb(110 185 145 / 0.34); --color-emerald-600: #8fd0b0; --color-emerald-900: #cdeadb;
+  --color-blue-50: rgb(120 165 215 / 0.12); --color-blue-600: #9cc1e8;
+  --color-purple-50: rgb(170 140 210 / 0.12); --color-purple-100: rgb(170 140 210 / 0.2); --color-purple-600: #c3abe6; --color-purple-700: #cfbbec; --color-purple-800: #dccdf2;
+}
+
+/* The gift placeholder, quieter on the dark dashboard. */
+.admin-theme[data-theme="dark"] [data-gift-placeholder] { background: rgb(214 166 132 / 0.14); }
+
+/* Hints inside empty fields, readable in both looks. */
+/* What you type takes the page's own text colour, so it follows the look. */
+.admin-theme[data-theme="dark"] body { color: var(--color-body); }
+.admin-theme :is(input, textarea)::placeholder { color: var(--color-tone-400); opacity: 0.85; }
+
+/* The upload box (FilePond draws its own light grey one). */
+.admin-theme .filepond--root { margin-bottom: 0; font-family: inherit; }
+.admin-theme .filepond--panel-root { background-color: transparent; border: 1px dashed var(--color-tone-300); }
+.admin-theme .filepond--drop-label { color: var(--color-tone-600); }
+/* The FAQ editor (Quill draws its own grey icons and lines). */
+.admin-theme[data-theme="dark"] :is(.ql-toolbar, .ql-container).ql-snow { border-color: var(--color-tone-200); }
+.admin-theme[data-theme="dark"] .ql-snow :is(.ql-stroke, .ql-stroke-miter) { stroke: var(--color-body); }
+.admin-theme[data-theme="dark"] .ql-snow :is(.ql-fill, .ql-stroke.ql-fill) { fill: var(--color-body); }
+.admin-theme[data-theme="dark"] .ql-snow .ql-picker { color: var(--color-body); }
+.admin-theme[data-theme="dark"] .ql-snow :is(.ql-picker-options, .ql-tooltip) { background: var(--okjt-glass-solid); color: var(--color-body); border-color: var(--color-tone-200); box-shadow: none; }
+.admin-theme[data-theme="dark"] .ql-snow .ql-tooltip input { background: transparent; color: inherit; border-color: var(--color-tone-200); }
+.admin-theme .filepond--label-action { text-decoration-color: var(--color-accent); }
+
+/* Always show where keyboard focus is, even where a component removes the
+   default outline (unlayered, so it wins over utilities). */
+.admin-theme :focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-theme *,
+  .admin-theme *::before,
+  .admin-theme *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* View-only collaborators: fields in an EditableFieldset are disabled */
+.admin-theme fieldset:disabled :is(input, select, textarea, button, label) {
+  cursor: not-allowed;
+}
+
+/* The phone toolbar (glass bar, tucked on scroll) is the OKJT kit's:
+   @okjt/dashboard/toolbar-glass.css and useGlassToolbar in AdminDashboard. */
+
+/* Printing a page's .print-area (e.g. the run-sheet's printable programme): only it is printed. */
+.print-area { display: none; }
+@media print {
+  @page { margin: 18mm; }
+  body:has(> .print-area) > *:not(.print-area) { display: none !important; }
+  body:has(> .print-area) { background: #fff !important; }
+  .print-area { display: block; color: #000; background: #fff; font-family: Georgia, serif; }
+}
+
+/* Product mock-ups on the marketing pages (the plan demo, the guest's phone,
+   the website switches) show Naoa's screens, which are light: in dark mode
+   they stay light, as screenshots would. The light values of every colour the
+   dark mode changes (src/okjt-theme.css); colorModeScope.test.js checks they
+   match. */
+.stay-light {
+  color-scheme: only light;
+  --okjt-shadow: initial;
+  --color-ink: #2B221C;
+  --color-ink-deep: #1F1813;
+  --color-body: #4A3F35;
+  --color-soft: #6B5D52;
+  --color-muted: #756759;
+  --color-faint: #7B6857;
+  --color-accent: #8C6142;
+  --color-accent-strong: #875736;
+  --color-accent-dark: #744A2C;
+  --color-accent-soft: #C8A68E;
+  --color-accent-on-fill: var(--color-accent-soft);
+  --color-line: #E8DDD3;
+  --color-line-strong: #D9CBBE;
+  --color-tint: #F3EDE7;
+  --color-paper: #FBF8F5;
+  --color-paper-warm: #FAF7F2;
+  --color-positive: #7C8B6A;
+  --color-positive-dark: #56634A;
+  --color-surface: #ffffff;
+  --color-contrast: #000000;
+  --color-fill: var(--color-ink);
+  --color-fill-hover: var(--color-body);
+  --color-on-ink: #ffffff;
+  --color-panel: var(--color-ink);
+  --color-tone-50: oklch(98.5% 0.001 106.423);
+  --color-tone-100: oklch(97% 0.001 106.424);
+  --color-tone-200: oklch(92.3% 0.003 48.717);
+  --color-tone-300: oklch(86.9% 0.005 56.366);
+  --color-tone-400: oklch(70.9% 0.01 56.259);
+  --color-tone-500: oklch(55.3% 0.013 58.071);
+  --color-tone-600: oklch(44.4% 0.011 73.639);
+  --color-tone-700: oklch(37.4% 0.01 67.558);
+  --color-tone-800: oklch(26.8% 0.007 34.298);
+  --color-tone-900: oklch(21.6% 0.006 56.043);
+  --color-tone-950: oklch(14.7% 0.004 49.25);
+}
+/* In the dashboard, what a preview inherits from the page too. */
+.admin-theme[data-theme="dark"] .stay-light { color: var(--color-text-dark); }
