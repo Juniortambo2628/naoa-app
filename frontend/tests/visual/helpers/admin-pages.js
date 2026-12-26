@@ -330,12 +330,38 @@ export async function loginAsAdmin(page) {
     localStorage.setItem('auth_token', token);
   }, MOCK_TOKEN);
 
-  // Set up route interception
+  // Set up route interception. The token is in place before the first page a
+  // test opens, so there's no need to open the dashboard here.
   await mockAllApiRoutes(page);
+}
 
-  // Navigate to admin dashboard — token is already in localStorage when React mounts
-  await page.goto(`${BASE_URL}/admin/dashboard`, { waitUntil: 'networkidle' });
-  await page.waitForTimeout(2000);
+/**
+ * Waits until the page has stopped changing: nothing loading, fonts in, no
+ * spinner, no animation that ends still running, and nothing added, removed
+ * or restyled for `quiet` ms. Charts and slide-ins are done by then, and a
+ * page that is ready early isn't waited for.
+ */
+export async function settled(page, { quiet = 500, timeout = 10000 } = {}) {
+  await page.waitForLoadState('networkidle');
+  const still = await page.evaluate(async ({ quiet, timeout }) => {
+    await document.fonts.ready;
+    let changed = performance.now();
+    const observer = new MutationObserver(() => { changed = performance.now(); });
+    observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true });
+    const end = performance.now() + timeout;
+    const shown = (el) => el.checkVisibility?.() ?? true;
+    const busy = () => document.getAnimations().some((a) => a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity)
+      || [...document.querySelectorAll('[data-testid="loading"], .animate-spin')].some(shown);
+    let isStill = false;
+    while (!isStill && performance.now() < end) {
+      await new Promise((r) => setTimeout(r, 50));
+      if (busy()) changed = performance.now();
+      isStill = performance.now() - changed >= quiet;
+    }
+    observer.disconnect();
+    return isStill;
+  }, { quiet, timeout });
+  if (!still) console.log(`Still changing after ${timeout / 1000} seconds: ${page.url()}`);
 }
 
 /**
@@ -344,8 +370,8 @@ export async function loginAsAdmin(page) {
 export async function navigateToAdminPage(page, path) {
   // Ensure API mocking is active
   await mockAllApiRoutes(page);
-  await page.goto(`${BASE_URL}${path}`, { waitUntil: 'networkidle' });
-  await page.waitForTimeout(1500);
+  await page.goto(`${BASE_URL}${path}`);
+  await settled(page);
 }
 
 /**
@@ -368,12 +394,7 @@ export async function fixToday(page, today) {
  * Wait for page to be fully rendered (no pending animations).
  */
 export async function waitForPageReady(page) {
-  await page.waitForLoadState('networkidle');
-  await page.waitForTimeout(2000);
-  const spinner = page.locator('[data-testid="loading"], .animate-spin');
-  if (await spinner.isVisible().catch(() => false)) {
-    await spinner.waitFor({ state: 'hidden', timeout: 10000 });
-  }
+  await settled(page);
 }
 
 /**
@@ -398,8 +419,6 @@ export async function hideDynamicContent(page) {
  */
 export async function takeFullPageScreenshot(page, name) {
   await waitForPageReady(page);
-  // Wait for any lazy-loaded stat cards / charts to render
-  await page.waitForTimeout(3000);
   await hideDynamicContent(page);
 
   await expect(page).toHaveScreenshot(`${name}.png`, {

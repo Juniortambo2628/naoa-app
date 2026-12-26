@@ -3,7 +3,10 @@ name: Visual tests
 # Playwright screenshot tests for the admin (API is mocked, no backend needed).
 # Kept separate from CI so a screenshot difference never blocks a deploy.
 #
-# Runs on pull requests, nightly, and on demand. Run it manually with
+# Runs on pull requests, nightly, and on demand. The nightly run is left out
+# when this version of main has already passed, except on Mondays (so a page
+# that changes with the date is still noticed): a private repository pays for
+# its minutes. Run it manually with
 # "update baselines" ticked to regenerate the screenshots on GitHub's runner
 # and commit them to the chosen branch (use after an intentional UI change).
 
@@ -24,16 +27,41 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: visual-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  nightly:
+    name: Has this version already passed?
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      passed: ${{ steps.look.outputs.passed }}
+    steps:
+      - name: Look for an earlier run that passed
+        id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          passed=false
+          if [ "$(date -u +%u)" != 1 ]; then
+            runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/visual.yml/runs?branch=main&head_sha=$GITHUB_SHA&status=success&per_page=50" \
+              --jq '[.workflow_runs[] | select(.event != "pull_request")] | length')
+            [ "$runs" -gt 0 ] && passed=true
+          fi
+          echo "passed=$passed" | tee -a "$GITHUB_OUTPUT"
+
   visual:
     name: Playwright visual tests
+    needs: nightly
+    # Only a nightly run that found an earlier pass is left out; if the look-up fails, the tests run.
+    if: ${{ !cancelled() && needs.nightly.outputs.passed != 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: frontend

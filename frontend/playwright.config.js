@@ -2,17 +2,18 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: './tests/visual',
-  fullyParallel: false,
+  // Tests share nothing (the API is mocked in each page), so two run at once.
+  fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: 0,
-  workers: 1,
+  workers: 2,
   reporter: [['html', { open: 'never' }], ['list']],
 
   use: {
     baseURL: 'http://localhost:5180',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
-    video: 'retain-on-failure',
+    // No video: recording every test in case it fails slows them all.
     animation: 'disabled',
     // Use a browser already on the machine when its Playwright build differs from this one's
     // (e.g. PLAYWRIGHT_CHROMIUM=/opt/pw-browsers/chromium in Claude's cloud sessions).
@@ -39,10 +40,12 @@ export default defineConfig({
   ],
 
   webServer: {
-    command: 'npm run dev',
+    // On GitHub the built app, as visitors get it: it opens far faster than the
+    // development server, which hands over each source file separately.
+    command: process.env.CI ? 'npm run build && npx vite preview --port 5180 --strictPort' : 'npm run dev',
     url: 'http://localhost:5180',
     reuseExistingServer: true,
-    timeout: 60000,
+    timeout: 120000,
   },
 
   expect: {

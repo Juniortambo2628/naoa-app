@@ -17,14 +17,11 @@ test.describe('Admin Pages - Visual Regression', () => {
   });
 
   for (const pageConfig of ADMIN_PAGES) {
-    test(`${pageConfig.name} - full page screenshot`, async ({ page }) => {
-      await navigateToAdminPage(page, pageConfig.path);
-      await takeFullPageScreenshot(page, `admin-${pageConfig.name}`);
-    });
-
-    test(`${pageConfig.name} - viewport screenshot`, async ({ page }) => {
+    // Both from one visit: the screen first, then the whole page.
+    test(`${pageConfig.name} - viewport and full page screenshots`, async ({ page }) => {
       await navigateToAdminPage(page, pageConfig.path);
       await takeViewportScreenshot(page, `admin-${pageConfig.name}`);
+      await takeFullPageScreenshot(page, `admin-${pageConfig.name}`);
     });
   }
 });
