@@ -12,69 +12,40 @@ import {
   ADMIN_PAGES,
 } from './helpers/admin-pages';
 
+const pagesWithFloatingToolbar = [
+  'guests', 'gifts', 'schedule', 'emails', 'gallery',
+  'content', 'faq', 'song-requests', 'guestbook', 'enquiries',
+  'seating', 'check-in', 'modules', 'test-lab', 'invitation-designer',
+];
+
+const pagesWithSearch = [
+  'guests', 'gifts', 'schedule', 'gallery',
+  'faq', 'song-requests', 'guestbook', 'enquiries',
+];
+
 test.describe('Layout Consistency - All Admin Pages', () => {
   test.beforeEach(async ({ page }) => {
     await loginAsAdmin(page);
   });
 
-  for (const pageConfig of ADMIN_PAGES) {
-    test(`${pageConfig.name} - has AdminPageLayout`, async ({ page }) => {
-      await navigateToAdminPage(page, pageConfig.path);
-      await assertAdminPageLayout(page);
+  // One visit per page; every check runs, so a failure doesn't hide the next.
+  for (const { name, path, title } of ADMIN_PAGES) {
+    const checks = {
+      'has AdminPageLayout': assertAdminPageLayout,
+      'has AdminPageHero with correct title': (page) => assertAdminPageHero(page, title),
+      'has breadcrumb navigation': assertBreadcrumb,
+      ...(pagesWithFloatingToolbar.includes(name) && { 'has floating toolbar': assertFloatingToolbar }),
+      ...(pagesWithSearch.includes(name) && { 'has search toolbar': assertToolbar }),
+    };
+
+    test(`${name} - ${Object.keys(checks).join(', ')}`, async ({ page }) => {
+      await navigateToAdminPage(page, path);
+      const failed = [];
+      for (const [check, run] of Object.entries(checks)) {
+        await test.step(check, () => run(page)).catch((error) => failed.push(`${check}: ${error.message}`));
+      }
+      expect(failed).toEqual([]);
     });
-
-    test(`${pageConfig.name} - has AdminPageHero with correct title`, async ({ page }) => {
-      await navigateToAdminPage(page, pageConfig.path);
-      await assertAdminPageHero(page, pageConfig.title);
-    });
-
-    test(`${pageConfig.name} - has breadcrumb navigation`, async ({ page }) => {
-      await navigateToAdminPage(page, pageConfig.path);
-      await assertBreadcrumb(page);
-    });
-  }
-});
-
-test.describe('Floating Toolbar Consistency', () => {
-  test.beforeEach(async ({ page }) => {
-    await loginAsAdmin(page);
-  });
-
-  const pagesWithFloatingToolbar = [
-    'guests', 'gifts', 'schedule', 'emails', 'gallery',
-    'content', 'faq', 'song-requests', 'guestbook', 'enquiries',
-    'seating', 'check-in', 'modules', 'test-lab', 'invitation-designer',
-  ];
-
-  for (const pageName of pagesWithFloatingToolbar) {
-    const pageConfig = ADMIN_PAGES.find(p => p.name === pageName);
-    if (pageConfig) {
-      test(`${pageConfig.name} - has floating toolbar`, async ({ page }) => {
-        await navigateToAdminPage(page, pageConfig.path);
-        await assertFloatingToolbar(page);
-      });
-    }
-  }
-});
-
-test.describe('Search Toolbar Consistency', () => {
-  test.beforeEach(async ({ page }) => {
-    await loginAsAdmin(page);
-  });
-
-  const pagesWithSearch = [
-    'guests', 'gifts', 'schedule', 'gallery',
-    'faq', 'song-requests', 'guestbook', 'enquiries',
-  ];
-
-  for (const pageName of pagesWithSearch) {
-    const pageConfig = ADMIN_PAGES.find(p => p.name === pageName);
-    if (pageConfig) {
-      test(`${pageConfig.name} - has search toolbar`, async ({ page }) => {
-        await navigateToAdminPage(page, pageConfig.path);
-        await assertToolbar(page);
-      });
-    }
   }
 });
 

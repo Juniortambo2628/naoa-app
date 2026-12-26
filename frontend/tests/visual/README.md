@@ -10,7 +10,7 @@ This directory contains Playwright visual regression tests for the admin dashboa
    npx playwright install chromium
    ```
 
-2. Ensure the backend API is running on port 8005
+The API is mocked, so no backend is needed.
 
 ## Running Tests
 
@@ -28,6 +28,14 @@ npm run test:visual
 ```bash
 npm run test:visual:report
 ```
+
+## Keeping It Quick
+
+A private repository pays for its GitHub minutes, so:
+- `navigateToAdminPage` and `waitForPageReady` wait until the page is still (`settled` in `helpers/admin-pages.js`). Don't add fixed waits.
+- Check everything about a page in one visit, with a `test.step` each, instead of opening it again.
+- Tests run two at a time, so they must not depend on each other. On GitHub they use the built app.
+- The nightly run is left out when that version of `main` has already passed, except on Mondays.
 
 ## Test Structure
 
@@ -65,7 +73,7 @@ npm run test:visual:report
 ## Configuration
 
 - `playwright.config.js` - Playwright configuration
-- Threshold: 2% pixel difference allowed
+- Threshold: up to 5% of pixels may differ
 - Animations: Disabled for consistent screenshots
 - Browser: Chromium (headless)
 
