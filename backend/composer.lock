@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d72421153ba0c62e92d5cb1e09f61332",
+    "content-hash": "ed28b6c9e5f7aff2e84d695d6f1db7a9",
     "packages": [
         {
             "name": "anthropic-ai/sdk",
@@ -4286,16 +4286,16 @@
         },
         {
             "name": "okjt/laravel-kit",
-            "version": "v0.50.0",
+            "version": "v0.52.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Juniortambo2628/okjt-laravel-kit.git",
-                "reference": "7b8958bea2b64ed44d594d70a46607c4b7e6e576"
+                "reference": "ac6db3e7626dc4a0f96a476a666ca225f70e3c07"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Juniortambo2628/okjt-laravel-kit/zipball/7b8958bea2b64ed44d594d70a46607c4b7e6e576",
-                "reference": "7b8958bea2b64ed44d594d70a46607c4b7e6e576",
+                "url": "https://api.github.com/repos/Juniortambo2628/okjt-laravel-kit/zipball/ac6db3e7626dc4a0f96a476a666ca225f70e3c07",
+                "reference": "ac6db3e7626dc4a0f96a476a666ca225f70e3c07",
                 "shasum": ""
             },
             "require": {
@@ -4342,9 +4342,9 @@
             "description": "The server half of the OKJT kit: workspaces and roles, version history, and the middleware that enforces them, for Laravel 12 APIs.",
             "support": {
                 "issues": "https://github.com/Juniortambo2628/okjt-laravel-kit/issues",
-                "source": "https://github.com/Juniortambo2628/okjt-laravel-kit/tree/v0.50.0"
+                "source": "https://github.com/Juniortambo2628/okjt-laravel-kit/tree/v0.52.0"
             },
-            "time": "2026-12-25T01:49:43+00:00"
+            "time": "2026-12-26T08:46:14+00:00"
         },
         {
             "name": "open-telemetry/api",
