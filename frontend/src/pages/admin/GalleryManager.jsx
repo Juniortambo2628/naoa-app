@@ -2,10 +2,11 @@ import { Badge, Button, SegmentedControl } from '@okjt/ui';
 import { AdminModal, AdminPageHero, EmptyState, useSearch, useAdminAction, useBulkAdminAction } from '@okjt/dashboard';
 import { useState, useEffect } from 'react';
 import { galleryService, getAssetUrl } from '../../services/api';
-import { Trash2, Eye, EyeOff, Image as ImageIcon, Crop, UserCheck, ArrowUpDown, GripVertical, ListChecks, Upload, X } from 'lucide-react';
+import { Trash2, Eye, EyeOff, Image as ImageIcon, Crop, UserCheck, ArrowUpDown, GripVertical, ListChecks, Upload, X, Baby, Flag } from 'lucide-react';
 import { Reorder } from 'framer-motion';
-import Page, { PickList, PickMark } from '../../components/admin/Page';
+import Page, { Notice, PickList, PickMark } from '../../components/admin/Page';
 import usePicks from '../../hooks/usePicks';
+import usePhotoTakedowns from '../../hooks/usePhotoTakedowns';
 import ImageUpload from '../../components/admin/ImageUpload';
 import { useGallery } from '../../hooks/useApiHooks';
 
@@ -19,7 +20,12 @@ const VIEWS = [
   { id: 'visible', label: 'On the website', icon: Eye, match: (item) => item.is_visible },
   { id: 'hidden', label: 'Hidden', icon: EyeOff, match: (item) => !item.is_visible },
   { id: 'guests', label: 'From guests', icon: UserCheck, match: (item) => !!item.is_guest_upload },
+  // Plan §4.10: guests' photos showing children wait for the couple; a request to take one down hides it at once.
+  { id: 'approval', label: 'Waiting for you', icon: Baby, match: (item) => item.hidden_reason === 'awaiting_approval' },
 ];
+
+/** Why a photo isn't on the website. */
+const hiddenLabel = (item) => (item.open_removal_requests ? 'Asked to remove' : item.hidden_reason === 'awaiting_approval' ? 'Shows children' : 'Hidden');
 
 export default function GalleryManager() {
   const { data: fetchedItems, isLoading: loading, refetch: fetchGallery } = useGallery();
@@ -29,13 +35,16 @@ export default function GalleryManager() {
   const [uploadingFiles, setUploadingFiles] = useState([]);
   const { searchQuery } = useSearch();
   const [viewMode, setViewMode] = useState('grid');
-  const [view, setView] = useState('all');
+  const [view, setView] = useState(() => (new URLSearchParams(window.location.search).get('view') === 'takedown' ? 'takedown' : 'all'));
 
   useEffect(() => {
     if (fetchedItems) setItems(fetchedItems);
   }, [fetchedItems]);
 
   const refresh = () => fetchGallery();
+  const takedowns = usePhotoTakedowns(refresh);
+  const settling = view === 'takedown' && !isReordering;
+  const waiting = items.filter((item) => item.hidden_reason === 'awaiting_approval').length;
   const updatePhoto = useAdminAction(() => galleryService.update(editingItem.id, {
     object_position: editingItem.object_position || 'center',
   }), {
@@ -84,7 +93,7 @@ export default function GalleryManager() {
   const picks = usePicks(filteredItems, (chosen, ids) => ({
     label: chosen.length === 1 ? 'One photo' : `${chosen.length} photos`,
     actions: isReordering ? [] : [
-      { id: 'show', label: 'Show', icon: Eye, variant: 'secondary', action: bulkShow, args: [ids], hidden: chosen.every((p) => p.is_visible) },
+      { id: 'show', label: chosen.every((p) => p.hidden_reason === 'awaiting_approval') ? 'Approve' : 'Show', icon: Eye, variant: 'secondary', action: bulkShow, args: [ids], hidden: chosen.every((p) => p.is_visible) || chosen.some((p) => p.open_removal_requests) },
       { id: 'hide', label: 'Hide', icon: EyeOff, action: bulkHide, args: [ids], hidden: !chosen.some((p) => p.is_visible) },
       { id: 'position', label: 'Position', icon: Crop, hidden: chosen.length !== 1, onClick: () => setEditingItem(chosen[0]) },
       { id: 'delete', label: 'Delete', icon: Trash2, variant: 'danger', action: bulkDelete, args: [ids] },
@@ -115,7 +124,7 @@ export default function GalleryManager() {
       label: 'Select all',
       icon: ListChecks,
       onClick: () => picks.set(filteredItems.map((item) => item.id)),
-      hidden: isReordering || filteredItems.length === 0,
+      hidden: isReordering || settling || filteredItems.length === 0,
     },
     {
       id: 'reorder',
@@ -129,7 +138,7 @@ export default function GalleryManager() {
 
   return (
     <Page
-        selection={picks.selection}
+        selection={settling ? takedowns.selection : picks.selection}
         actions={toolbarActions}
         hero={
           <AdminPageHero
@@ -145,7 +154,10 @@ export default function GalleryManager() {
           title: 'Photos',
           icon: ImageIcon,
           subtitle: isReordering ? 'Reordering shows every photo' : 'Drop photos anywhere on the page to upload',
-          items: VIEWS.map(({ match, ...v }) => ({ ...v, count: items.filter(match).length })),
+          items: [
+            ...VIEWS.map(({ match, ...v }) => ({ ...v, count: items.filter(match).length })),
+            { id: 'takedown', label: 'Take-down requests', icon: Flag, count: takedowns.open.length },
+          ],
           activeId: isReordering ? 'all' : view,
           onChange: (id) => { if (!isReordering) setView(id); },
         }}
@@ -205,7 +217,18 @@ export default function GalleryManager() {
           )}
         </AdminModal>
 
-        {loading ? <EmptyState loading rows={4} /> : filteredItems.length === 0 && uploadingFiles.length === 0 ? (
+        {view === 'all' && !isReordering && takedowns.open.length > 0 && (
+          <Notice icon={Flag} title={takedowns.open.length === 1 ? 'Someone asked for a photo to be taken down.' : `${takedowns.open.length} requests to take a photo down.`} action={<Button size="sm" onClick={() => setView('takedown')}>See {takedowns.open.length === 1 ? 'the Request' : 'the Requests'}</Button>}>
+            {takedowns.open.length === 1 ? 'It’s hidden until you decide.' : 'The photos are hidden until you decide.'}
+          </Notice>
+        )}
+        {view === 'all' && !isReordering && waiting > 0 && (
+          <Notice icon={Baby} title={waiting === 1 ? 'A guest’s photo shows children.' : `${waiting} photos from guests show children.`} action={<Button size="sm" onClick={() => setView('approval')}>Look at {waiting === 1 ? 'It' : 'Them'}</Button>}>
+            {waiting === 1 ? 'It goes on your website once you approve it.' : 'They go on your website once you approve them.'}
+          </Notice>
+        )}
+
+        {settling ? takedowns.view : loading ? <EmptyState loading rows={4} /> : filteredItems.length === 0 && uploadingFiles.length === 0 ? (
           <EmptyState icon={ImageIcon} message="No photos here yet" searchQuery={searchQuery} />
         ) : isReordering ? (
           <Reorder.Group axis="y" values={items} onReorder={setItems} className={GRID}>
@@ -231,7 +254,7 @@ export default function GalleryManager() {
                       <img src={getAssetUrl(item.image_url)} alt="" className="h-16 w-16 shrink-0 rounded-lg object-cover" />
                     </>
                   ),
-                  trailing: <Badge tone={item.is_visible ? 'ok' : 'neutral'}>{item.is_visible ? 'On the website' : 'Hidden'}</Badge>,
+                  trailing: <Badge tone={item.is_visible ? 'ok' : 'neutral'}>{item.is_visible ? 'On the website' : hiddenLabel(item)}</Badge>,
                   children: item.is_guest_upload && <p className="text-sm text-tone-500">Sent by a guest</p>,
                 })}
               />
@@ -255,7 +278,7 @@ function PhotoGrid({ items, picks }) {
             key={item.id}
             type="button"
             aria-pressed={picked}
-            aria-label={`Photo ${i + 1}${item.uploaded_by ? `, by ${item.uploaded_by}` : ''}${item.is_visible ? '' : ', hidden'}`}
+            aria-label={`Photo ${i + 1}${item.uploaded_by ? `, by ${item.uploaded_by}` : ''}${item.is_visible ? '' : `, ${hiddenLabel(item).toLowerCase()}`}`}
             onClick={() => picks.toggle(item.id)}
             className={`relative aspect-square overflow-hidden rounded-xl bg-tone-200 transition-shadow ${picked ? 'ring-2 ring-accent ring-offset-2 ring-offset-solid' : ''}`}
           >
@@ -263,7 +286,7 @@ function PhotoGrid({ items, picks }) {
             <PickMark picked={picked} className="absolute left-2.5 top-2.5" />
             {(!item.is_visible || item.is_guest_upload) && (
               <span className="absolute inset-x-2 bottom-2 flex flex-wrap gap-1 text-xs font-medium text-ink">
-                {!item.is_visible && <span className="rounded-full bg-solid px-2.5 py-1">Hidden</span>}
+                {!item.is_visible && <span className="rounded-full bg-solid px-2.5 py-1">{hiddenLabel(item)}</span>}
                 {item.is_guest_upload && <span className="max-w-full truncate rounded-full bg-solid px-2.5 py-1">From {item.uploaded_by || 'a guest'}</span>}
               </span>
             )}

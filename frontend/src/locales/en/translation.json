@@ -68,7 +68,35 @@
     "caption": "Caption (optional)",
     "caption_placeholder": "Add a caption",
     "upload_button": "Share Photo",
-    "empty": "No photos yet. Be the first to share!"
+    "empty": "No photos yet. Be the first to share!",
+    "rules": {
+      "children": "Does the photo show any children?",
+      "yes": "Yes",
+      "no": "No",
+      "children_wait": "Photos with children appear once the couple has approved them.",
+      "agree": "Everyone in this photo is happy for it to be shared on this wedding website.",
+      "keep": "It’s still your photo. The couple may keep a copy for themselves, and Naoa only stores it for the website and never uses it for anything else. Anyone in it can ask for it to be taken down.",
+      "failed": "Your photo couldn’t be shared. Please try again.",
+      "thanks_wait": "Thank you! It will appear once the couple has approved it."
+    },
+    "remove": {
+      "open": "Is this you or your child? Ask to remove it",
+      "title": "Ask to Remove This Photo",
+      "text": "We hide the photo as soon as you send this. The couple then has 14 days to remove it for good, or to put it back if it doesn’t show you. If they do nothing, it’s removed.",
+      "who": "Who is in the photo?",
+      "me": "Me",
+      "my_child": "My child",
+      "name": "Your name",
+      "contact": "Phone or email (optional)",
+      "contact_hint": "Only for the couple, in case they need to ask you something.",
+      "reason": "Anything they should know? (optional)",
+      "send": "Hide This Photo",
+      "sent_title": "The Photo Is Hidden",
+      "sent": "The couple has been asked to remove it. You don’t need to do anything else.",
+      "done": "Back to the Gallery",
+      "failed": "Your request couldn’t be sent. Please try again.",
+      "too_many": "You’ve sent a few requests already. Please try again in an hour."
+    }
   },
   "programme": {
     "title": "Wedding Programme",

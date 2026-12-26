@@ -152,6 +152,8 @@ class GalleryTest extends TestCase
             'image' => UploadedFile::fake()->image('polaroid.jpg', 800, 800),
             'guest_name' => 'Kevin Omondi',
             'caption' => 'Great day!',
+            'consent' => true,
+            'shows_children' => false,
         ]);
 
         $response->assertCreated()
@@ -174,7 +176,7 @@ class GalleryTest extends TestCase
         ]);
 
         $response->assertStatus(422)
-            ->assertJsonValidationErrors(['image', 'guest_name']);
+            ->assertJsonValidationErrors(['image', 'guest_name', 'consent', 'shows_children']);
     }
 
     public function test_admin_can_reorder_items(): void

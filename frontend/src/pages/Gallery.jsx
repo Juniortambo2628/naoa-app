@@ -14,6 +14,9 @@ import {
 import { useContent } from '../context/ContentContext';
 import { Navigate } from 'react-router-dom';
 import CameraCapture from '../components/CameraCapture';
+import PhotoConsent from '../components/PhotoConsent';
+import PhotoRemovalForm from '../components/PhotoRemovalForm';
+import { NO_CONSENT, appendConsent, consented } from '../config/photoRules';
 import { localized } from '../config/languages';
 
 const fadeInUp = {
@@ -55,6 +58,7 @@ export default function Gallery() {
   const [images, setImages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedImage, setSelectedImage] = useState(null);
+  const [removing, setRemoving] = useState(null); // the photo someone is asking to have removed
   
   // Upload modal state
   const [showUploadModal, setShowUploadModal] = useState(false);
@@ -63,6 +67,8 @@ export default function Gallery() {
   const [guestName, setGuestName] = useState('');
   const [uploading, setUploading] = useState(false);
   const [uploadSuccess, setUploadSuccess] = useState(false);
+  const [consent, setConsent] = useState(NO_CONSENT);
+  const [uploadError, setUploadError] = useState(null);
   
   // Camera capture state
   const [showCamera, setShowCamera] = useState(false);
@@ -165,14 +171,16 @@ export default function Gallery() {
 
   const handleUpload = async (e) => {
     e.preventDefault();
-    if (!uploadFile || !guestName.trim()) return;
+    if (!uploadFile || !guestName.trim() || !consented(consent)) return;
 
     setUploading(true);
+    setUploadError(null);
     try {
       const formData = new FormData();
       formData.append('image', uploadFile);
       formData.append('guest_name', guestName);
       formData.append('caption', ''); // Captions removed from UI but kept in API for compatibility
+      appendConsent(formData, consent);
 
       await api.post('/gallery/guest-upload', formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
@@ -186,9 +194,11 @@ export default function Gallery() {
         setUploadPreview(null);
         setGuestName('');
         setUploadSuccess(false);
-      }, 2000);
+        setConsent(NO_CONSENT);
+      }, consent.children ? 4000 : 2000);
     } catch (err) {
-      console.error('Upload failed', err);
+      const errors = err.response?.data?.errors;
+      setUploadError(errors ? Object.values(errors)[0][0] : t('gallery.rules.failed'));
     }
     setUploading(false);
   };
@@ -266,7 +276,8 @@ export default function Gallery() {
               className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"
             >
               {images.map((image, index) => (
-                <motion.div
+                <motion.button
+                  type="button"
                   key={image.id || index}
                   variants={fadeInUp}
                   className="relative aspect-square overflow-hidden rounded-2xl cursor-pointer group"
@@ -284,7 +295,7 @@ export default function Gallery() {
                       {/* Captions removed as per request */}
                     </div>
                   </div>
-                </motion.div>
+                </motion.button>
               ))}
             </motion.div>
           )}
@@ -302,16 +313,26 @@ export default function Gallery() {
             >
               <X className="w-8 h-8" />
             </button>
-            <img
-              src={getAssetUrl(selectedImage.image_url)}
-              alt="Gallery image"
-              className="max-w-full max-h-[90vh] object-contain rounded-lg"
-              onClick={(e) => e.stopPropagation()}
-            />
-            {/* Captions removed as per request */}
+            <div className="flex max-w-full flex-col items-center gap-2" onClick={(e) => e.stopPropagation()}>
+              <img
+                src={getAssetUrl(selectedImage.image_url)}
+                alt="Gallery image"
+                className="max-w-full max-h-[80vh] object-contain rounded-lg"
+              />
+              {/* Captions removed as per request */}
+              <button
+                type="button"
+                className="rounded px-3 py-2 text-sm text-white underline underline-offset-4 hover:no-underline"
+                onClick={() => { setRemoving(selectedImage); setSelectedImage(null); }}
+              >
+                {t('gallery.remove.open')}
+              </button>
+            </div>
           </Overlay>
         )}
       </AnimatePresence>
+
+      {removing && <PhotoRemovalForm photo={removing} onClose={() => setRemoving(null)} onHidden={fetchGallery} />}
 
       {/* Slideshow Modal */}
       <AnimatePresence>
@@ -378,7 +399,7 @@ export default function Gallery() {
             variant="secondary"
             icon={Upload}
             loading={uploading}
-            disabled={!uploadFile || !guestName.trim()}
+            disabled={!uploadFile || !guestName.trim() || !consented(consent)}
           >
             {t('gallery.upload_button') || 'Share Photo'}
           </Button>
@@ -394,7 +415,7 @@ export default function Gallery() {
               <Check className="w-8 h-8 text-green-600" />
             </motion.div>
             <p className="text-lg font-medium" style={{ color: '#4A3F35' }}>
-              {t('gallery.upload_success') || 'Photo shared successfully!'}
+              {consent.children ? t('gallery.rules.thanks_wait') : t('gallery.upload_success') || 'Photo shared successfully!'}
             </p>
           </div>
         ) : (
@@ -481,6 +502,9 @@ export default function Gallery() {
                 required
               />
             </div>
+
+            <PhotoConsent value={consent} onChange={(next) => { setConsent(next); setUploadError(null); }} disabled={uploading} />
+            {uploadError && <p role="alert" className="text-sm" style={{ color: '#DC2626' }}>{uploadError}</p>}
           </form>
         )}
       </Modal>
