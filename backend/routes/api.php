@@ -188,6 +188,8 @@ Route::prefix('spotify')->middleware('throttle:60,1,spotify')->group(function ()
 // What guests send in
 Route::middleware('throttle:60,1,public-write')->group(function () {
     Route::post('/gallery/guest-upload', [GalleryController::class, 'guestUpload']);
+    // "Remove this photo of me / my child" (plan §4.10)
+    Route::post('/gallery/{galleryItem}/removal-request', [GalleryController::class, 'requestRemoval'])->middleware('throttle:10,60,photo-removal');
     Route::post('/gifts/{gift}/claim', [GiftController::class, 'claim']);
     Route::post('/song-requests', [SongRequestController::class, 'store']);
     Route::post('/guestbook', [GuestbookController::class, 'store']);
@@ -376,6 +378,8 @@ Route::middleware(['auth:sanctum', EnforceRole::class])->group(function () {
     Route::group(['prefix' => 'gallery'], function () {
         Route::post('/', [GalleryController::class, 'store']);
         Route::post('/reorder', [GalleryController::class, 'reorder']);
+        Route::get('/removal-requests', [GalleryController::class, 'removalRequests']);
+        Route::post('/removal-requests/{removal}/resolve', [GalleryController::class, 'resolveRemoval']);
         Route::put('/{galleryItem}', [GalleryController::class, 'update']);
         Route::delete('/{galleryItem}', [GalleryController::class, 'destroy']);
     });

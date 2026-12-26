@@ -3,6 +3,7 @@
 namespace App\Services\Privacy;
 
 use App\Models\Guest;
+use App\Models\PhotoRemovalRequest;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
@@ -12,7 +13,7 @@ use Illuminate\Support\Facades\Storage;
  * add up) but becomes "Guest 123" with no contact details, messages, dietary
  * notes or location. Travel details and ticket files go. Things that carry a
  * guest's name elsewhere (guestbook, song requests, gift claims, enquiries,
- * notes on team roles and stays) are cleared too, and so is the change
+ * the photos they shared, requests to take a photo down, notes on team roles and stays) are cleared too, and so is the change
  * history and notifications that copied the old values.
  *
  * Writes go straight to the database so no new history is recorded.
@@ -23,7 +24,7 @@ class GuestEraser
     private const PERSONAL_SUBJECTS = [
         \App\Models\Guest::class, \App\Models\GuestTravelDetail::class, \App\Models\GuestbookEntry::class,
         \App\Models\SongRequest::class, \App\Models\GiftClaim::class,
-        \App\Models\WeddingRole::class, \App\Models\GuestStay::class,
+        \App\Models\WeddingRole::class, \App\Models\GuestStay::class, \App\Models\GalleryItem::class,
     ];
 
     /** Every guest of one wedding (retention). Returns how many guests were anonymised. */
@@ -36,6 +37,8 @@ class GuestEraser
             DB::table('guestbook_entries')->where('wedding_id', $weddingId)->delete();
             DB::table('song_requests')->where('wedding_id', $weddingId)->update(['guest_name' => 'Guest']);
             DB::table('gift_claims')->where('wedding_id', $weddingId)->update(['claimer_name' => 'Guest', 'claimer_email' => null, 'message' => null]);
+            DB::table('gallery_items')->where('wedding_id', $weddingId)->where('is_guest_upload', true)->update(['uploaded_by' => 'Guest']);
+            DB::table('photo_removal_requests')->where('wedding_id', $weddingId)->update(PhotoRemovalRequest::FORGOTTEN);
             DB::table('okjt_contact_messages')->where('workspace_id', $weddingId)->delete();
             DB::table('notifications')->where('wedding_id', $weddingId)->delete();
             DB::table('revisions')->where('wedding_id', $weddingId)->whereIn('subject_type', self::PERSONAL_SUBJECTS)->delete();
@@ -57,12 +60,15 @@ class GuestEraser
             $this->eraseGuests($weddingId, $ids);
 
             foreach ($names as $n) {
+                DB::table('gallery_items')->where('wedding_id', $weddingId)->where('is_guest_upload', true)->where('uploaded_by', $n)->update(['uploaded_by' => 'Guest']);
+                DB::table('photo_removal_requests')->where('wedding_id', $weddingId)->where('name', $n)->update(PhotoRemovalRequest::FORGOTTEN);
                 DB::table('guestbook_entries')->where('wedding_id', $weddingId)->where('guest_name', $n)->delete();
                 DB::table('song_requests')->where('wedding_id', $weddingId)->where('guest_name', $n)->update(['guest_name' => 'Guest']);
                 DB::table('gift_claims')->where('wedding_id', $weddingId)->where('claimer_name', $n)->update(['claimer_name' => 'Guest', 'claimer_email' => null, 'message' => null]);
                 DB::table('okjt_contact_messages')->where('workspace_id', $weddingId)->where('name', $n)->delete();
             }
             if ($email) {
+                DB::table('photo_removal_requests')->where('wedding_id', $weddingId)->where('contact', $email)->update(PhotoRemovalRequest::FORGOTTEN);
                 DB::table('gift_claims')->where('wedding_id', $weddingId)->where('claimer_email', $email)->update(['claimer_name' => 'Guest', 'claimer_email' => null, 'message' => null]);
                 DB::table('okjt_contact_messages')->where('workspace_id', $weddingId)->where('email', $email)->delete();
             }

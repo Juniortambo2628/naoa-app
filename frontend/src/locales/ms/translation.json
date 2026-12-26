@@ -50,7 +50,35 @@
     "reception_desc": "A three-course dinner featuring local delicacies."
   },
   "gallery": {
-    "title": "Galeri Kami"
+    "title": "Galeri Kami",
+    "rules": {
+      "children": "Adakah gambar ini menunjukkan kanak-kanak?",
+      "yes": "Ya",
+      "no": "Tidak",
+      "children_wait": "Gambar kanak-kanak dipaparkan selepas pasangan pengantin meluluskannya.",
+      "agree": "Semua orang dalam gambar ini bersetuju ia dikongsi di laman web perkahwinan ini.",
+      "keep": "Gambar ini tetap milik anda. Pasangan pengantin boleh menyimpan salinan mereka sendiri, dan Naoa hanya menyimpannya untuk laman web ini serta tidak menggunakannya untuk tujuan lain. Sesiapa dalam gambar boleh meminta ia diturunkan.",
+      "failed": "Gambar anda tidak dapat dikongsi. Sila cuba lagi.",
+      "thanks_wait": "Terima kasih! Ia akan dipaparkan selepas pasangan pengantin meluluskannya."
+    },
+    "remove": {
+      "open": "Adakah ini anda atau anak anda? Minta ia dibuang",
+      "title": "Minta Gambar Ini Dibuang",
+      "text": "Kami menyembunyikan gambar sebaik sahaja anda menghantar permintaan ini. Pasangan pengantin mempunyai 14 hari untuk membuangnya terus, atau memaparkannya semula jika ia tidak menunjukkan anda. Jika mereka tidak berbuat apa-apa, ia akan dibuang.",
+      "who": "Siapa dalam gambar ini?",
+      "me": "Saya",
+      "my_child": "Anak saya",
+      "name": "Nama anda",
+      "contact": "Telefon atau e-mel (pilihan)",
+      "contact_hint": "Hanya untuk pasangan pengantin, jika mereka perlu bertanya.",
+      "reason": "Ada apa-apa yang mereka perlu tahu? (pilihan)",
+      "send": "Sembunyikan Gambar Ini",
+      "sent_title": "Gambar Telah Disembunyikan",
+      "sent": "Pasangan pengantin telah diminta membuangnya. Anda tidak perlu berbuat apa-apa lagi.",
+      "done": "Kembali ke Galeri",
+      "failed": "Permintaan anda tidak dapat dihantar. Sila cuba lagi.",
+      "too_many": "Anda telah menghantar beberapa permintaan. Sila cuba lagi dalam sejam."
+    }
   },
   "programme": {
     "title": "Program Perkahwinan",

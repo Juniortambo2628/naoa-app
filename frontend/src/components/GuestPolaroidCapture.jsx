@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { Camera, Check, RefreshCw, Upload } from 'lucide-react';
 import { galleryService } from '../services/api';
+import PhotoConsent from './PhotoConsent';
+import { NO_CONSENT, appendConsent, consented } from '../config/photoRules';
 import { useGuestByCode } from '../hooks/useApiHooks';
 import { Button } from '@okjt/ui';
 
@@ -39,11 +42,13 @@ async function downscaleImage(file, maxDim = 1600, quality = 0.85) {
  * file input so it works across mobile and desktop.
  */
 export default function GuestPolaroidCapture({ guestCode }) {
+  const { t } = useTranslation();
   const { data: guest } = useGuestByCode(guestCode);
   const inputRef = useRef(null);
   const [previewUrl, setPreviewUrl] = useState(null);
   const [file, setFile] = useState(null);
   const [caption, setCaption] = useState('');
+  const [consent, setConsent] = useState(NO_CONSENT);
   const [status, setStatus] = useState('idle'); // idle | ready | uploading | success | error
   const [error, setError] = useState(null);
   // A subtle, fixed tilt so the preview feels like a real polaroid.
@@ -73,13 +78,14 @@ export default function GuestPolaroidCapture({ guestCode }) {
     setPreviewUrl(null);
     setFile(null);
     setCaption('');
+    setConsent(NO_CONSENT);
     setStatus('idle');
     setError(null);
     if (inputRef.current) inputRef.current.value = '';
   };
 
   const upload = async () => {
-    if (!file) return;
+    if (!file || !consented(consent)) return;
     setStatus('uploading');
     setError(null);
     try {
@@ -88,7 +94,7 @@ export default function GuestPolaroidCapture({ guestCode }) {
       form.append('image', image);
       form.append('guest_name', guest?.name || 'Wedding Guest');
       if (caption.trim()) form.append('caption', caption.trim());
-      await galleryService.guestUpload(form);
+      await galleryService.guestUpload(appendConsent(form, consent));
       setStatus('success');
     } catch (err) {
       console.error('Polaroid upload failed', err);
@@ -158,7 +164,9 @@ export default function GuestPolaroidCapture({ guestCode }) {
               className="w-full px-4 py-2.5 rounded-xl border border-stone-200 text-sm text-stone-700 focus:outline-none focus:ring-2 focus:ring-[#A67B5B]/40 disabled:opacity-60"
             />
 
-            {error && <p className="text-sm text-red-600">{error}</p>}
+            <PhotoConsent value={consent} onChange={setConsent} disabled={isUploading} />
+
+            {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
 
             <div className="flex gap-2">
               <Button icon={RefreshCw} onClick={reset} disabled={isUploading} className="flex-1">
@@ -168,6 +176,7 @@ export default function GuestPolaroidCapture({ guestCode }) {
                 variant="secondary"
                 icon={Upload}
                 loading={isUploading}
+                disabled={!consented(consent)}
                 onClick={upload}
                 className="flex-1"
               >
@@ -192,9 +201,9 @@ export default function GuestPolaroidCapture({ guestCode }) {
               </span>
             </motion.div>
           )}
-          <h3 className="font-serif text-xl text-stone-800 mt-5 mb-1">Added to the gallery!</h3>
+          <h3 className="font-serif text-xl text-stone-800 mt-5 mb-1">{consent.children ? 'Photo sent' : 'Added to the gallery!'}</h3>
           <p className="text-stone-500 text-sm max-w-xs mb-5">
-            Thank you for sharing a moment with the couple.
+            {consent.children ? t('gallery.rules.thanks_wait') : 'Thank you for sharing a moment with the couple.'}
           </p>
           <Button variant="secondary" size="lg" icon={Camera} onClick={reset}>
             Take another

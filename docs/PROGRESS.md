@@ -24,3 +24,12 @@ This repository started on 26 December 2026 as a clean copy, without the earlier
 
 A guest who hasn't answered can ask, under the RSVP form, for one reminder: they give their own email address (or, once WhatsApp is switched on, their number) and tick yes (`components/RsvpReminder.jsx`, `App\Support\RsvpReminder`). `rsvps:remind` (10:00 Kenyan time) sends it a week before the date to reply by (a month before the wedding), or two days after they asked if that is later; an email that fails is tried again the next day. The email and phone the couple typed are never used. What the guest gave is kept encrypted, given to nobody, and deleted once used, answered or no longer needed. The couple sees only that a guest asked. Turning WhatsApp on: [whatsapp.md](whatsapp.md). Kevin wants no paid services for now (26 December 2026), so it stays off. Tests: `RsvpReminderTest`, `RsvpReminder.test.jsx`.
 
+## Guests' photos (plan §4.10): built
+
+- [x] Sharing a photo, from the gallery or the camera on an invitation, asks whether it shows children and that everyone in it is happy to be shared (`components/PhotoConsent.jsx`, `config/photoRules.js`; kept as `gallery_items.consent_at`, `shows_children`). Photos with children are hidden until the couple approves them (`approved_at`)
+- [x] "Is this you or your child? Ask to remove it" under a photo (`components/PhotoRemovalForm.jsx`, `POST /api/gallery/{id}/removal-request`) hides it at once and emails the owners. In Photo Gallery, Take-down requests (`hooks/usePhotoTakedowns.jsx`), the couple removes it, or puts it back with a reason; after 14 days `naoa:retention` removes it. While a request is open nothing shows the photo again, Version history included
+- [x] Only the wedding's team gets hidden photos, who sent each one and which show children (`GalleryItem::TEAM_ONLY`)
+- [x] Who asked is forgotten 30 days after a request is settled, when guest details are cleared, and when the person asks; clearing guest details also takes guests' names off their photos
+- Tests: `PhotoRulesTest`, `PhotoRemovalForm.test.jsx`, `GuestPolaroidCapture.test.jsx`, `GalleryManager.test.jsx`. Photos shared before this have no recorded consent and stay as they were
+- [ ] Gallery DPIA (`L8`; people, not code)
+

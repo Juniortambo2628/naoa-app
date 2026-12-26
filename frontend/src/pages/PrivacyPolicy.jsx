@@ -26,7 +26,7 @@ export default function PrivacyPolicy() {
         {
             icon: Lock,
             title: "Who sees it, and why",
-            content: `Only ${hosts} and the people they've invited to help plan can see your details, which are used only to organise the wedding: the guest list, seating, invitations and updates. Nothing is sold or used for advertising. Public pages show only what ${hosts} choose to publish.`
+            content: `Only ${hosts} and the people they've invited to help plan can see your details, which are used only to organise the wedding: the guest list, seating, invitations and updates. Nothing is sold or used for advertising. Public pages show only what ${hosts} choose to publish, and the photos guests share in the gallery; ones that show children appear only once ${hosts} approve them.`
         },
         {
             icon: Shield,
@@ -41,7 +41,7 @@ export default function PrivacyPolicy() {
         {
             icon: Mail,
             title: "Your choices",
-            content: `You can ask ${hosts} to show you, correct or delete your details at any time, using the form below, the Contact page or the way they invited you. You can also complain to Kenya's Office of the Data Protection Commissioner.`
+            content: `You can ask ${hosts} to show you, correct or delete your details at any time, using the form below, the Contact page or the way they invited you. If you or your child is in a gallery photo, open it and ask to remove it: it's hidden at once and settled within 14 days. You can also complain to Kenya's Office of the Data Protection Commissioner.`
         }
     ];
 

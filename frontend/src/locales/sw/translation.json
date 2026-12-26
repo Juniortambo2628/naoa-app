@@ -68,7 +68,35 @@
     "caption": "Maelezo (si lazima)",
     "caption_placeholder": "Ongeza maelezo",
     "upload_button": "Shiriki Picha",
-    "empty": "Bado hakuna picha. Kuwa wa kwanza kushiriki!"
+    "empty": "Bado hakuna picha. Kuwa wa kwanza kushiriki!",
+    "rules": {
+      "children": "Je, picha inaonyesha watoto?",
+      "yes": "Ndiyo",
+      "no": "Hapana",
+      "children_wait": "Picha zenye watoto huonekana baada ya maharusi kuziidhinisha.",
+      "agree": "Kila mtu kwenye picha hii amekubali ishirikiwe kwenye tovuti hii ya harusi.",
+      "keep": "Picha inabaki kuwa yako. Maharusi wanaweza kuhifadhi nakala yao, na Naoa huihifadhi kwa ajili ya tovuti tu na haiitumii kwa jambo lingine lolote. Yeyote aliye kwenye picha anaweza kuomba iondolewe.",
+      "failed": "Picha yako haikuweza kushirikiwa. Tafadhali jaribu tena.",
+      "thanks_wait": "Asante! Itaonekana baada ya maharusi kuiidhinisha."
+    },
+    "remove": {
+      "open": "Je, huyu ni wewe au mtoto wako? Omba iondolewe",
+      "title": "Omba Picha Hii Iondolewe",
+      "text": "Tunaficha picha mara tu unapotuma ombi hili. Maharusi wana siku 14 za kuiondoa kabisa, au kuirudisha ikiwa haikuonyeshi. Wasipofanya lolote, itaondolewa.",
+      "who": "Nani yuko kwenye picha?",
+      "me": "Mimi",
+      "my_child": "Mtoto wangu",
+      "name": "Jina lako",
+      "contact": "Simu au barua pepe (si lazima)",
+      "contact_hint": "Ni kwa maharusi tu, iwapo watahitaji kukuuliza jambo.",
+      "reason": "Kuna jambo wanalopaswa kujua? (si lazima)",
+      "send": "Ficha Picha Hii",
+      "sent_title": "Picha Imefichwa",
+      "sent": "Maharusi wameombwa kuiondoa. Huhitaji kufanya jambo lingine.",
+      "done": "Rudi kwenye Picha",
+      "failed": "Ombi lako halikuweza kutumwa. Tafadhali jaribu tena.",
+      "too_many": "Tayari umetuma maombi kadhaa. Tafadhali jaribu tena baada ya saa moja."
+    }
   },
   "programme": {
     "title": "Ratiba ya Harusi",

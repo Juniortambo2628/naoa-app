@@ -281,6 +281,10 @@ export const galleryService = {
   update: (id, data) => api.put(`/gallery/${id}`, data),
   delete: (id) => api.delete(`/gallery/${id}`),
   reorder: (items) => api.post('/gallery/reorder', { items }),
+  // Plan §4.10: "remove this photo of me / my child" (public), and the couple settling them.
+  requestRemoval: (id, data) => api.post(`/gallery/${id}/removal-request`, data),
+  getRemovalRequests: () => api.get('/gallery/removal-requests'),
+  resolveRemoval: (id, data) => api.post(`/gallery/removal-requests/${id}/resolve`, data),
 
   // Public guest photo upload (multipart: image, guest_name, caption?)
   guestUpload: (formData) =>
