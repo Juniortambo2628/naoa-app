@@ -42,7 +42,6 @@ use App\Http\Controllers\Api\SettingController;
 use App\Http\Controllers\Api\SitePhotosController;
 use App\Http\Controllers\Api\SocialAuthController;
 use App\Http\Controllers\Api\SongRequestController;
-use App\Http\Controllers\Api\SpotifyController;
 use App\Http\Controllers\Api\StkPushController;
 use App\Http\Controllers\Api\StorefrontController;
 use App\Http\Controllers\Api\SuggestionController;
@@ -179,11 +178,8 @@ Route::middleware('throttle:600,1,public-read')->group(function () {
     Route::get('/guestbook', [GuestbookController::class, 'index']);
 });
 
-// Public Spotify Search (for RSVP song requests): protects the API quota
-Route::prefix('spotify')->middleware('throttle:60,1,spotify')->group(function () {
-    Route::get('/search', [SpotifyController::class, 'search']);
-    Route::get('/track/{trackId}', [SpotifyController::class, 'getTrack']);
-});
+// Songs to pick from while a guest types (our own list)
+Route::get('/songs/search', [SongRequestController::class, 'suggest'])->middleware('throttle:120,1,songs');
 
 // What guests send in
 Route::middleware('throttle:60,1,public-write')->group(function () {

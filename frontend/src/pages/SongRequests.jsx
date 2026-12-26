@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Music, Play, Check, User, Clock } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
-import SpotifySongSearch from '../components/SpotifySongSearch';
+import SongPicker from '../components/SongPicker';
 import { 
   MainFlowerTopLeft, 
   MainFlowerBottomRight, 
@@ -13,6 +13,8 @@ import {
 import { Loader, Button, Skeleton } from '@okjt/ui';
 import { useContent } from '../context/ContentContext';
 import { Navigate } from 'react-router-dom';
+
+const NO_SONG = { name: '', artist: '' };
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 30 },
@@ -26,7 +28,7 @@ const fadeInUp = {
 export default function SongRequests() {
   const { t } = useTranslation();
   const [guestName, setGuestName] = useState('');
-  const [songValue, setSongValue] = useState('');
+  const [song, setSong] = useState(NO_SONG);
   const [songs, setSongs] = useState([]);
   const [stats, setStats] = useState({ total: 0, played: 0, pending: 0 });
   const [loading, setLoading] = useState(true);
@@ -87,31 +89,18 @@ export default function SongRequests() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!guestName.trim() || !songValue) return;
-
-    // Parse the song data from the SpotifySongSearch value
-    let songData;
-    try {
-      if (songValue.startsWith('spotify:')) {
-        songData = JSON.parse(songValue.replace('spotify:', ''));
-      } else {
-        // Manual text entry fallback
-        songData = { name: songValue, artist: 'Unknown' };
-      }
-    } catch {
-      songData = { name: songValue, artist: 'Unknown' };
-    }
+    if (!guestName.trim() || !song.name.trim()) return;
 
     setSubmitting(true);
     try {
       await api.post('/song-requests', {
         guest_name: guestName,
-        song_data: songData,
+        song_data: { name: song.name.trim(), artist: song.artist.trim() },
       });
       setSuccess(true);
       setError(null);
       setGuestName('');
-      setSongValue('');
+      setSong(NO_SONG);
       fetchSongs();
       setTimeout(() => setSuccess(false), 5000);
     } catch (err) {
@@ -223,17 +212,7 @@ export default function SongRequests() {
                   />
                 </div>
 
-                <div>
-                  <label className="input-label flex items-center gap-2">
-                    <Music className="w-4 h-4" style={{ color: '#A67B5B' }} />
-                    {t('songs.search_song') || 'Search for a Song'}
-                  </label>
-                  <SpotifySongSearch
-                    value={songValue}
-                    onChange={setSongValue}
-                    placeholder={t('songs.search_placeholder') || 'Search Spotify for a song...'}
-                  />
-                </div>
+                <SongPicker value={song} onChange={setSong} />
 
                 <Button
                   type="submit"
@@ -242,7 +221,7 @@ export default function SongRequests() {
                   fullWidth
                   icon={Music}
                   loading={submitting}
-                  disabled={!guestName.trim() || !songValue}
+                  disabled={!guestName.trim() || !song.name.trim()}
                 >
                   {t('songs.submit') || 'Request Song'}
                 </Button>

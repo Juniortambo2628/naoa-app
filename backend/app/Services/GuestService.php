@@ -14,6 +14,7 @@ use App\Traits\AdminNotifiable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 
 class GuestService
 {
@@ -41,22 +42,13 @@ class GuestService
 
                 // Handle Song Request
                 if (! empty($data['song_request'])) {
-                    $songData = $data['song_request'];
-                    if (str_starts_with($songData, 'spotify:')) {
-                        $json = json_decode(substr($songData, 8), true);
-                        SongRequest::create([
-                            'guest_name' => $guest->name,
-                            'song_data' => $json,
-                            'song_title' => $json['name'] ?? 'Unknown',
-                            'artist' => $json['artist'] ?? 'Unknown',
-                        ]);
-                    } else {
-                        SongRequest::create([
-                            'guest_name' => $guest->name,
-                            'song_title' => $songData,
-                            'artist' => 'Requested via RSVP',
-                        ]);
-                    }
+                    $song = $this->requestedSong($data);
+                    SongRequest::create([
+                        'guest_name' => $guest->name,
+                        'song_data' => $song,
+                        'song_title' => $song['name'],
+                        'artist' => $song['artist'],
+                    ]);
                 }
 
                 // Update invitation status
@@ -138,7 +130,7 @@ class GuestService
                         (bool) ($data['attending'] ?? false),
                         $plusOnes,
                         $data['message'] ?? null,
-                        $this->formatSongRequest($data['song_request'] ?? null)
+                        empty($data['song_request']) ? null : implode(' — ', array_filter($this->requestedSong($data)))
                     ));
                     Log::info('RSVP admin notification dispatched', ['to' => $adminEmail]);
                 } else {
@@ -207,27 +199,22 @@ class GuestService
     }
 
     /**
-     * Turn a raw RSVP song_request value into a human-readable label.
+     * The song on an RSVP. A page left open from before December 2026 still
+     * sends its Spotify pick, as "spotify:" and JSON.
      *
-     * The guest form sends either a plain string or a "spotify:" prefixed
-     * JSON payload (track name + artist).
+     * @return array{name: string, artist: string}
      */
-    private function formatSongRequest(?string $songRequest): ?string
+    private function requestedSong(array $data): array
     {
-        if (empty($songRequest)) {
-            return null;
+        $song = ['name' => $data['song_request'], 'artist' => $data['song_artist'] ?? null];
+
+        if (str_starts_with($song['name'], 'spotify:')) {
+            $song = json_decode(substr($song['name'], 8), true) ?: [];
         }
 
-        if (str_starts_with($songRequest, 'spotify:')) {
-            $json = json_decode(substr($songRequest, 8), true);
-
-            if (json_last_error() === JSON_ERROR_NONE && ! empty($json['name'])) {
-                return trim($json['name'].(! empty($json['artist']) ? ' — '.$json['artist'] : ''));
-            }
-
-            return null;
-        }
-
-        return $songRequest;
+        return [
+            'name' => Str::limit((string) ($song['name'] ?? 'Unknown'), 200, ''),
+            'artist' => Str::limit((string) ($song['artist'] ?? ''), 200, ''),
+        ];
     }
 }

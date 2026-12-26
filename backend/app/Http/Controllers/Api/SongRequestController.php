@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\SongRequestResource;
+use App\Models\Song;
 use App\Models\SongRequest;
 use App\Traits\AdminNotifiable;
 use App\Traits\ApiResponse;
@@ -30,13 +31,21 @@ class SongRequestController extends Controller
         ]);
     }
 
+    /** Songs that match what a guest has typed so far. */
+    public function suggest(Request $request): JsonResponse
+    {
+        $request->validate(['query' => 'required|string|min:2|max:100']);
+
+        return $this->successResponse(['songs' => Song::matching($request->query('query'))]);
+    }
+
     public function store(Request $request): JsonResponse
     {
         $request->validate([
             'guest_name' => 'required|string|max:100',
             'song_data' => 'required|array',
-            'song_data.name' => 'required|string',
-            'song_data.artist' => 'required|string',
+            'song_data.name' => 'required|string|max:200',
+            'song_data.artist' => 'nullable|string|max:200',
         ]);
 
         $isLimitEnabled = \App\Models\Setting::getValue('song_request_limit_enabled', 'true') === 'true';
@@ -68,7 +77,7 @@ class SongRequestController extends Controller
             'guest_name' => $request->guest_name,
             'song_data' => $request->song_data,
             'song_title' => $request->song_data['name'],
-            'artist' => $request->song_data['artist'],
+            'artist' => $request->song_data['artist'] ?? '',
         ]);
 
         $this->notifyAdmin(

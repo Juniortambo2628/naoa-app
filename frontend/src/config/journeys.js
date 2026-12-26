@@ -124,7 +124,7 @@ export const COUPLE_JOURNEY = {
       media: 'gifts',
       steps: [
         { title: 'A registry that reserves', text: 'Add gifts with a link and price, or a cash fund with a goal. When a guest claims a gift it’s reserved for everyone else.' },
-        { title: 'Songs from Spotify', text: 'Guests search Spotify and request songs for the dance floor, with an optional limit each.' },
+        { title: 'Songs for the dance floor', text: 'Guests type a song, pick it from the list or add their own, with an optional limit an hour.' },
         { title: 'Messages and questions', text: 'Wishes arrive in “Write to Us”; practical questions arrive in the Enquiries inbox.' },
       ],
       details: [
