@@ -347,6 +347,8 @@ export const notificationService = {
 // Song Request Admin services
 export const songRequestService = {
   getAll: () => api.get('/song-requests'),
+  // Songs to pick from while a guest types
+  search: (query) => api.get('/songs/search', { params: { query } }),
   // Toggle the played flag; `played = false` un-marks a song.
   setPlayed: (id, played = true) => api.patch(`/song-requests-admin/${id}/played`, { played }),
   markPlayed: (id) => api.patch(`/song-requests-admin/${id}/played`, { played: true }),

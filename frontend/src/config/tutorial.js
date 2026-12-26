@@ -62,7 +62,7 @@ export const TUTORIAL_STEPS = [
   },
   {
     title: "Song Requests",
-    content: "See what your guests are dying to hear on the dance floor! Manage their Spotify-powered requests here.",
+    content: "See what your guests are dying to hear on the dance floor! Manage their requests here.",
     target: "sidebar-songs",
     position: "right"
   },

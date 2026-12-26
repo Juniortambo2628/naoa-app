@@ -75,7 +75,6 @@ export default function Privacy() {
             <li><strong>Paystack</strong> — to take card and M-Pesa payments for plans.</li>
             <li><strong>Our email delivery provider</strong> — to deliver sign-in, invitation, RSVP and receipt emails.</li>
             <li><strong>Aviationstack</strong> — receives a flight number and date when a guest’s flight status is looked up.</li>
-            <li><strong>Spotify</strong> — receives song search words when someone searches for a song request.</li>
             <li><strong>WhatsApp (Meta)</strong> — only when a guest asks for a reminder to RSVP on WhatsApp: receives their number and the message.</li>
             <li><strong>Google Translate</strong> — receives website text a couple chooses to translate (not guest details).</li>
             <li><strong>Open-Meteo</strong> (weather) and <strong>Google Fonts</strong> — may see the visitor’s IP address when a page loads.</li>

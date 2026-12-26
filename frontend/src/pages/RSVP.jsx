@@ -16,7 +16,7 @@ import {
   PulsingHeartLogo,
 } from '../components/CustomIllustrations';
 import { Loader, Button, SegmentedControl, Skeleton } from '@okjt/ui';
-import SpotifySongSearch from '../components/SpotifySongSearch';
+import SongPicker from '../components/SongPicker';
 import { localized } from '../config/languages';
 import RsvpReminder from '../components/RsvpReminder';
 import GuestEventAnswers, { EventAnswerList } from '../components/GuestEventAnswers';
@@ -84,7 +84,7 @@ export default function RSVP() {
   const [error, setError] = useState(null);
   const [submitted, setSubmitted] = useState(false);
   const [showSongRequest, setShowSongRequest] = useState(false);
-  const [songRequest, setSongRequest] = useState('');
+  const [song, setSong] = useState({ name: '', artist: '' });
   const [attending, setAttending] = useState(null);
   // Answers for the events around the wedding day, sent with the RSVP.
   const [eventAnswers, setEventAnswers] = useState({});
@@ -123,19 +123,14 @@ export default function RSVP() {
     setLoading(true);
     setError(null);
     try {
-      console.log('Submitting RSVP for:', guestData.unique_code, {
-        attending: data.attending === 'yes',
-        plus_ones_count: parseInt(data.plus_ones) || 0,
-        message: data.message,
-        song_request: songRequest,
-      });
       await guestService.submitRSVP(guestData.unique_code, {
         attending: data.attending === 'yes',
         plus_ones_count: parseInt(data.plus_ones) || 0,
         plus_ones_data: data.plus_ones_data,
         message: data.message,
         dietary_notes: data.dietary_notes,
-        song_request: showSongRequest ? songRequest : '',
+        song_request: showSongRequest ? song.name.trim() : '',
+        song_artist: showSongRequest ? song.artist.trim() : '',
         responses: toResponses(eventAnswers),
       });
       setSubmitted(true);
@@ -465,13 +460,13 @@ export default function RSVP() {
                                 fullWidth
                                 className="gap-4"
                                 options={[
-                                    { value: 'yes', label: 'Yes, I have a song!' },
+                                    { value: 'yes', label: 'Yes, I have one' },
                                     { value: 'no', label: 'No, thank you' },
                                 ]}
                                 value={showSongRequest ? 'yes' : 'no'}
                                 onChange={(choice) => {
                                     setShowSongRequest(choice === 'yes');
-                                    if (choice === 'no') setSongRequest('');
+                                    if (choice === 'no') setSong({ name: '', artist: '' });
                                 }}
                             />
 
@@ -481,11 +476,7 @@ export default function RSVP() {
                                     animate={{ opacity: 1, height: 'auto' }}
                                     className="pt-2"
                                 >
-                                    <SpotifySongSearch 
-                                        value={songRequest}
-                                        onChange={setSongRequest}
-                                        placeholder="Search for a special song..."
-                                    />
+                                    <SongPicker value={song} onChange={setSong} />
                                     <p className="text-[10px] text-stone-400 mt-2 italic px-1">
                                         * Each guest is allowed only 1 request, which cannot be changed after submission.
                                     </p>

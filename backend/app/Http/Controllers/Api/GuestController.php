@@ -264,6 +264,8 @@ class GuestController extends Controller
         $request->validate([
             'plus_ones_count' => 'integer|min:0',
             'message' => 'nullable|string|max:1000',
+            'song_request' => 'nullable|string|max:2000',
+            'song_artist' => 'nullable|string|max:200',
             // One answer per event; the main event's answer can also come as `attending`.
             'responses' => 'nullable|array|max:50',
             'responses.*.event_id' => 'required|integer',

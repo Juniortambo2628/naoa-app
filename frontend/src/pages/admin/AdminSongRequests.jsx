@@ -98,10 +98,7 @@ export default function AdminSongRequests() {
               trailing: <Badge tone={song.is_played ? 'ok' : 'wait'}>{song.is_played ? 'Played' : 'Pending'}</Badge>,
               children: (
                 <>
-                  <p className="text-sm text-tone-600">
-                    {song.artist}
-                    {song.song_data?.preview_url && <> · <a href={song.song_data.preview_url} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">Listen</a></>}
-                  </p>
+                  {song.artist && <p className="text-sm text-tone-600">{song.artist}</p>}
                   <p className="mt-1 text-xs text-tone-500">Asked for by {song.guest_name} · {song.requested_at}</p>
                 </>
               ),
