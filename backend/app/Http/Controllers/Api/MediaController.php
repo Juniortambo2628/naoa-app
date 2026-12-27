@@ -7,7 +7,6 @@ use App\Tenancy\CurrentWedding;
 use App\Traits\ApiResponse;
 use App\Traits\NormalizesUrls;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 
 class MediaController extends Controller
 {
@@ -20,11 +19,9 @@ class MediaController extends Controller
         ]);
 
         if ($request->hasFile('image')) {
-            $file = $request->file('image');
-            $filename = time().'_'.Str::random(10).'.'.$file->getClientOriginalExtension();
-
-            // On the shared storage disk (kept across deploys), per wedding.
-            $path = $file->storeAs(CurrentWedding::folder('uploads'), $filename, 'public');
+            // On the shared storage disk (kept across deploys), per wedding. store()
+            // names the file by its content, not by the name it was sent with.
+            $path = $request->file('image')->store(CurrentWedding::folder('uploads'), 'public');
             $url = '/storage/'.$path;
 
             return $this->successResponse([
