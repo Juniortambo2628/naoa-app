@@ -2,14 +2,34 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { songRequestService } from '../services/api';
 
+const GUEST = {
+  label: 'input-label',
+  field: 'input-field',
+  list: 'absolute z-50 mt-2 max-h-72 w-full overflow-y-auto rounded-xl border-2 border-stone-200 bg-white p-1',
+  active: 'bg-stone-100',
+  name: 'text-stone-800',
+  artist: 'text-stone-600',
+};
+
+// As the kit's AdminInput. The songs take their own room, so a dialog doesn't cut them off.
+const DASHBOARD = {
+  label: 'mb-1 block text-sm font-medium text-tone-600',
+  field: 'w-full rounded-lg border border-tone-200 bg-transparent px-4 py-2 text-ink transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20',
+  list: 'mt-2 max-h-56 w-full overflow-y-auto rounded-lg border border-tone-200 p-1',
+  active: 'bg-accent/10',
+  name: 'text-ink',
+  artist: 'text-tone-600',
+};
+
 /**
  * A song and who sings it. Matching songs are offered as the guest types, and
  * choosing one fills both fields; any other song can simply be typed in.
- * `value` is `{ name, artist }`.
+ * `value` is `{ name, artist }`; `dashboard` gives it the dashboard's look.
  */
-export default function SongPicker({ value, onChange }) {
+export default function SongPicker({ value, onChange, dashboard = false }) {
   const { t } = useTranslation();
   const id = useId();
+  const look = dashboard ? DASHBOARD : GUEST;
   const [songs, setSongs] = useState([]);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
@@ -56,6 +76,8 @@ export default function SongPicker({ value, onChange }) {
       e.preventDefault();
       choose(shown[active]);
     } else if (e.key === 'Escape') {
+      // Closes the songs, not the dialog they're in.
+      e.stopPropagation();
       setOpen(false);
     }
   };
@@ -63,7 +85,7 @@ export default function SongPicker({ value, onChange }) {
   return (
     <div className="space-y-4">
       <div className="relative">
-        <label htmlFor={`${id}-song`} className="input-label">{t('songs.song')}</label>
+        <label htmlFor={`${id}-song`} className={look.label}>{t('songs.song')}</label>
         <input
           id={`${id}-song`}
           type="text"
@@ -74,7 +96,7 @@ export default function SongPicker({ value, onChange }) {
           aria-activedescendant={shown.length > 0 && active >= 0 ? `${id}-${active}` : undefined}
           autoComplete="off"
           maxLength={200}
-          className="input-field"
+          className={look.field}
           placeholder={t('songs.song_placeholder')}
           value={value.name}
           onChange={(e) => {
@@ -91,7 +113,7 @@ export default function SongPicker({ value, onChange }) {
           role="listbox"
           aria-label={t('songs.suggestions')}
           hidden={shown.length === 0}
-          className="absolute z-50 mt-2 max-h-72 w-full overflow-y-auto rounded-xl border-2 border-stone-200 bg-white p-1"
+          className={look.list}
         >
           {shown.map((song, index) => (
             <li
@@ -102,23 +124,23 @@ export default function SongPicker({ value, onChange }) {
               // Before the field loses focus, which closes the list.
               onMouseDown={(e) => { e.preventDefault(); choose(song); }}
               onMouseEnter={() => setActive(index)}
-              className={`cursor-pointer rounded-lg px-4 py-2.5 text-left ${index === active ? 'bg-stone-100' : ''}`}
+              className={`cursor-pointer rounded-lg px-4 py-2.5 text-left ${index === active ? look.active : ''}`}
             >
-              <span className="block font-medium text-stone-800">{song.title}</span>
-              <span className="block text-sm text-stone-600">{song.artist}</span>
+              <span className={`block font-medium ${look.name}`}>{song.title}</span>
+              <span className={`block text-sm ${look.artist}`}>{song.artist}</span>
             </li>
           ))}
         </ul>
         <p className="sr-only" role="status">{shown.length > 0 ? t('songs.suggestions_count', { total: shown.length }) : ''}</p>
       </div>
       <div>
-        <label htmlFor={`${id}-artist`} className="input-label">{t('songs.artist')}</label>
+        <label htmlFor={`${id}-artist`} className={look.label}>{t('songs.artist')}</label>
         <input
           id={`${id}-artist`}
           type="text"
           autoComplete="off"
           maxLength={200}
-          className="input-field"
+          className={look.field}
           placeholder={t('songs.artist_placeholder')}
           value={value.artist}
           onChange={(e) => onChange({ ...value, artist: e.target.value })}

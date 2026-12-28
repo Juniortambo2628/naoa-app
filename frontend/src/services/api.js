@@ -359,6 +359,16 @@ export const songRequestService = {
   delete: (id) => api.delete(`/song-requests-admin/${id}`),
 };
 
+// The couple's playlist: theirs to put together, and what guests see once it's on
+export const playlistService = {
+  getForGuests: () => api.get('/playlist'),
+  getAll: () => api.get('/playlist-admin'),
+  add: (song) => api.post('/playlist-admin', song), // { title, artist }
+  addRequests: (requests) => api.post('/playlist-admin', { requests }),
+  reorder: (ids) => api.put('/playlist-admin/reorder', { ids }),
+  remove: (id) => api.delete(`/playlist-admin/${id}`),
+};
+
 // Guestbook Admin services
 export const guestbookService = {
   getAll: () => api.get('/guestbook'),

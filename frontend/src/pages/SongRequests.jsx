@@ -5,6 +5,7 @@ import { Music, Play, Check, User, Clock } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import SongPicker from '../components/SongPicker';
+import Playlist from '../components/Playlist';
 import { 
   MainFlowerTopLeft, 
   MainFlowerBottomRight, 
@@ -26,7 +27,7 @@ const fadeInUp = {
 };
 
 export default function SongRequests() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [guestName, setGuestName] = useState('');
   const [song, setSong] = useState(NO_SONG);
   const [songs, setSongs] = useState([]);
@@ -36,7 +37,11 @@ export default function SongRequests() {
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState(null);
   const [timeLeft, setTimeLeft] = useState(0);
-  const { loading: contentLoading, isVisible } = useContent();
+  const { loading: contentLoading, isVisible, getContent } = useContent();
+  const takesRequests = isVisible('songs_page');
+  const hasPlaylist = isVisible('playlist');
+  const playlistTitle = getContent('playlist', 'title', i18n.language) || t('songs.playlist');
+  const playlistText = getContent('playlist', 'description', i18n.language);
 
   const fetchSongs = useCallback(async () => {
     try {
@@ -52,17 +57,18 @@ export default function SongRequests() {
   const navigate = useNavigate();
 
   useEffect(() => {
+    if (!takesRequests) return undefined;
     fetchSongs();
     // Auto-refresh every 30 seconds
     const interval = setInterval(fetchSongs, 30000);
     return () => clearInterval(interval);
-  }, [fetchSongs]);
+  }, [fetchSongs, takesRequests]);
 
   useEffect(() => {
-    if (!contentLoading && !isVisible('songs_page')) {
+    if (!contentLoading && !takesRequests && !hasPlaylist) {
       navigate('/module-unavailable/song requests');
     }
-  }, [contentLoading, isVisible, navigate]);
+  }, [contentLoading, takesRequests, hasPlaylist, navigate]);
 
   useEffect(() => {
     if (timeLeft > 0) {
@@ -77,7 +83,7 @@ export default function SongRequests() {
     return <Loader />;
   }
 
-  if (!isVisible('songs_page')) {
+  if (!takesRequests && !hasPlaylist) {
     return null;
   }
 
@@ -139,17 +145,21 @@ export default function SongRequests() {
               className="text-5xl md:text-6xl mb-4"
               style={{ fontFamily: "'Great Vibes', cursive", color: '#A67B5B' }}
             >
-              {t('songs.title') || 'Request a Song'}
+              {takesRequests ? t('songs.title') : playlistTitle}
             </h1>
             <p 
               className="text-lg"
               style={{ color: '#6B5D52', fontFamily: "'Cormorant Garamond', serif" }}
             >
-              {t('songs.subtitle') || 'Help us create the perfect playlist for our celebration'}
+              {takesRequests ? t('songs.subtitle') : playlistText || t('songs.playlist_text')}
             </p>
           </motion.div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-5xl mx-auto">
+          {hasPlaylist && (
+            <Playlist title={takesRequests ? playlistTitle : undefined} text={playlistText} quiet={takesRequests} />
+          )}
+
+          {takesRequests && <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-5xl mx-auto">
             {/* Request Form */}
             <motion.div
               initial={{ opacity: 0, x: -30 }}
@@ -296,7 +306,7 @@ export default function SongRequests() {
                 </div>
               )}
             </motion.div>
-          </div>
+          </div>}
         </div>
       </main>
 

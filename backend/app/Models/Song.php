@@ -69,7 +69,7 @@ class Song extends Model
     }
 
     /** Lower case, no accents or punctuation: "Beyoncé’s" and "beyonces" are the same. */
-    private static function words(string $text): string
+    public static function words(string $text): string
     {
         $plain = Str::lower(Str::ascii(str_replace(["'", '’', '‘'], '', $text)));
 

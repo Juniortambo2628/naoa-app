@@ -17,7 +17,7 @@ class WeddingEraser
     /** Tables whose rows belong to one wedding (as in the 2026_10_16 tenancy migration). */
     public const TABLES = [
         'guests', 'invitations', 'event_guest', 'invitation_designs', 'events', 'schedule_items', 'live_updates', 'gifts', 'gift_claims',
-        'settings', 'tables', 'photo_removal_requests', 'gallery_items', 'page_contents', 'song_requests', 'guestbook_entries',
+        'settings', 'tables', 'photo_removal_requests', 'gallery_items', 'page_contents', 'playlist_songs', 'song_requests', 'guestbook_entries',
         'polaroid_images', 'faqs', 'guest_travel_details', 'emergency_numbers',
         'revisions', 'admin_module_visits', 'notifications',
         'tasks', 'budget_payments', 'budget_items',

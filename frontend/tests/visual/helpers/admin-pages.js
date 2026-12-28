@@ -232,6 +232,14 @@ export async function mockAllApiRoutes(page) {
       });
     }
 
+    if (url.includes('/api/playlist') && method === 'GET') {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ success: true, data: { songs: [] } }),
+      });
+    }
+
     // Guestbook
     if (url.includes('/api/guestbook') && method === 'GET') {
       return route.fulfill({

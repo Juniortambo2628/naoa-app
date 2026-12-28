@@ -227,7 +227,12 @@
     "submit": "Omba Wimbo",
     "success": "Wimbo umeongezwa kwenye orodha!",
     "queue": "Orodha ya Nyimbo",
-    "empty": "Bado hakuna wimbo ulioombwa. Kuwa wa kwanza!"
+    "empty": "Bado hakuna wimbo ulioombwa. Kuwa wa kwanza!",
+    "playlist": "Orodha Yetu ya Nyimbo",
+    "playlist_text": "Nyimbo tulizochagua kwa sherehe yetu",
+    "playlist_all": "Ona nyimbo zote {{total}}",
+    "playlist_empty": "Bado tunachagua nyimbo zetu. Rudi tena hivi karibuni!",
+    "playlist_failed": "Orodha ya nyimbo haikupatikana. Tafadhali jaribu tena baada ya muda mfupi."
   },
   "guestbook": {
     "title": "Matakwa Mema",
