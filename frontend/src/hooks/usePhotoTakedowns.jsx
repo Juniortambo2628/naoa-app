@@ -6,8 +6,9 @@ import { AdminModal, EmptyState, useAdminAction } from '@okjt/dashboard';
 import { PickRow } from '../components/admin/Page';
 import PhotoKeepForm from '../components/admin/PhotoKeepForm';
 import { galleryService, getAssetUrl } from '../services/api';
+import { formatDay } from '@okjt/ui/helpers';
 
-const longDate = (iso) => new Date(iso).toLocaleDateString(undefined, { dateStyle: 'long' });
+const longDate = (iso) => formatDay(iso, { month: 'long' });
 const INVALIDATE = [['gallery'], ['gallery', 'removal-requests']];
 
 /**

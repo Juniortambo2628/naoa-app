@@ -352,7 +352,7 @@ export default function AdminTestLab() {
         <ul className="divide-y divide-tone-100 text-sm">
           {logs.map((log, i) => (
             <li key={`${log.id}-${i}`} className="flex gap-4 py-2.5">
-              <span className="shrink-0 tabular-nums text-tone-500">{new Date(log.id).toLocaleTimeString()}</span>
+              <span className="shrink-0 tabular-nums text-tone-500">{new Date(log.id).toLocaleTimeString('en-GB')}</span>
               <span className={LOG_TONES[log.type] || 'text-body'}>{log.message}</span>
             </li>
           ))}

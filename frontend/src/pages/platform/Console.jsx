@@ -9,11 +9,12 @@ import SiteImages from '../../components/console/SiteImages';
 import Contributions from '../../components/console/Contributions';
 import Storefronts from '../../components/console/Storefronts';
 import { Button, Modal, labelCase } from '@okjt/ui';
+import { formatDay, formatDayTime } from '@okjt/ui/helpers';
 
 const TABS = [['overview', 'Overview'], ['accounts', 'Accounts'], ['weddings', 'Weddings'], ['payments', 'Payments'], ['site', 'Site images'], ['contributions', 'Community notes'], ['storefronts', 'Storefronts'], ['audit', 'Audit log']];
 const STATUS_STYLE = { active: 'bg-green-50 text-green-700', suspended: 'bg-amber-50 text-amber-700', archived: 'bg-tone-100 text-tone-600' };
-const date = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { dateStyle: 'medium' }) : '—');
-const dateTime = (iso) => (iso ? new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '—');
+const date = (iso) => formatDay(iso, { none: '—' });
+const dateTime = (iso) => formatDayTime(iso, { none: '—' });
 const PLAN_NAMES = { trial: 'Trial', free: 'Free', couple: 'Couple', planner: 'Planner' };
 const planName = (id) => PLAN_NAMES[id] || id;
 /** A before/after value in the audit log: a plan, a list of pictures, or plain text. */

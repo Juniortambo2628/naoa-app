@@ -7,8 +7,9 @@ import { myStorefrontService } from '../../services/api';
 import OnboardingStepper from '../../components/storefront/OnboardingStepper';
 import StkSetup from '../../components/storefront/StkSetup';
 import { BOOKING_STATUS, STEPS, kes, saveBlob } from '../../config/storefronts';
+import { formatDay } from '@okjt/ui/helpers';
 
-const formatDate = (iso) => (iso ? new Date(`${iso.slice(0, 10)}T00:00`).toLocaleDateString(undefined, { dateStyle: 'long' }) : '');
+const formatDate = (iso) => formatDay(iso?.slice(0, 10), { month: 'long' });
 
 const STATUS = {
   draft: ['Not live yet', 'bg-tint text-accent-strong'],

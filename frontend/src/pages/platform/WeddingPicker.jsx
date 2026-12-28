@@ -6,16 +6,11 @@ import AuthLayout from '../../components/admin/AuthLayout';
 import { weddingPath } from '../../utils/wedding';
 import { pendingPlan, planPath } from '../../utils/planning';
 import { traditionBySlug } from '../../config/traditions';
+import { formatDay } from '@okjt/ui/helpers';
 
 const ROLE_LABELS = { owner: 'Owner', editor: 'Editor', viewer: 'Viewer' };
 
-function formatDate(value) {
-  if (!value) return 'Date to be set';
-  const date = new Date(`${value}T00:00:00`);
-  return Number.isNaN(date.getTime())
-    ? value
-    : date.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
-}
+const formatDate = (value) => formatDay(value, { month: 'long', none: value || 'Date to be set' });
 
 /** After signing in on Naoa itself: choose which wedding to open. */
 export default function WeddingPicker() {

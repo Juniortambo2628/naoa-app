@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { BellRing } from 'lucide-react';
 import { Button, SegmentedControl } from '@okjt/ui';
 import { guestService } from '../services/api';
+import { formatDay } from '@okjt/ui/helpers';
 
 /**
  * Under the RSVP form, for a guest who hasn't answered: one reminder, by
@@ -23,7 +24,7 @@ export default function RsvpReminder({ code, reminder }) {
 
   if (!state?.open) return null;
 
-  const day = state.on && new Date(`${state.on}T00:00`).toLocaleDateString(i18n.language, { dateStyle: 'long' });
+  const day = state.on && formatDay(state.on, { month: 'long', locale: i18n.language === 'en' ? 'en-GB' : i18n.language });
 
   const byEmail = via === 'email';
 

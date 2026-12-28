@@ -9,8 +9,9 @@ import {
 import Page, { Block, PickRow } from '../../components/admin/Page';
 import { usePrivacy } from '../../hooks/useApiHooks';
 import { guestService, privacyService } from '../../services/api';
+import { formatDay } from '@okjt/ui/helpers';
 
-const longDate = (d) => (d ? new Date(`${d.slice(0, 10)}T00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }) : null);
+const longDate = (d) => formatDay(d?.slice(0, 10), { month: 'long', none: null });
 const formatSize = (bytes) => (!bytes ? '0 KB' : bytes > 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
 const STATUS = {
   received: { label: 'Waiting', tone: 'wait' },

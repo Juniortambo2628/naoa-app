@@ -12,8 +12,9 @@ import { formatMoney } from '../../config/budget';
 import { MEAL_PLANS, PAYERS, roomListText } from '../../config/stays';
 import SuggestionCards from '../../components/admin/plan/SuggestionCards';
 import { TwoPaneForm, FieldError } from '@okjt/dashboard';
+import { formatDay } from '@okjt/ui/helpers';
 
-const day = (d) => new Date(`${d}T00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+const day = (d) => formatDay(d, { year: false });
 
 /** Group stays into rooms: the same property, room and dates is one shared room. */
 const roomsOf = (stays) => {

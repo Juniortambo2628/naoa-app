@@ -1,15 +1,15 @@
 import { Calendar, Gift, ListTodo, Music, Users, UsersRound, Wallet } from 'lucide-react';
 import api from '../services/api';
+import { formatDay } from '@okjt/ui/helpers';
 
 const at = (page, params) => `/admin/dashboard/${page}?${new URLSearchParams(params)}`;
-const niceDate = (ymd) => ymd && new Date(`${ymd}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 
 /** Each kind of record the server's search gives: its group, the page it opens (see useAddressSearch) and its second line. */
 const KINDS = {
   guest: { group: 'Guests', icon: Users, to: (r) => at('guests', { status: 'all', q: r.title }), text: (r) => [r.text] },
-  task: { group: 'Tasks', icon: ListTodo, to: (r) => at('tasks', { view: r.done ? 'done' : 'open', q: r.title }), text: (r) => [r.done ? 'Done' : r.date && `Due ${niceDate(r.date)}`] },
+  task: { group: 'Tasks', icon: ListTodo, to: (r) => at('tasks', { view: r.done ? 'done' : 'open', q: r.title }), text: (r) => [r.done ? 'Done' : r.date && `Due ${formatDay(r.date)}`] },
   budget: { group: 'Budget lines', icon: Wallet, to: (r) => at('budget', { view: 'items', q: r.title }), text: (r) => [r.text] },
-  event: { group: 'Events', icon: Calendar, to: (r) => at('schedule', { q: r.title }), text: (r) => [niceDate(r.date), r.text] },
+  event: { group: 'Events', icon: Calendar, to: (r) => at('schedule', { q: r.title }), text: (r) => [formatDay(r.date), r.text] },
   programme: { group: 'Programme', icon: Calendar, to: (r) => at('schedule', { q: r.title }), text: (r) => [r.text] },
   gift: { group: 'Gifts', icon: Gift, to: (r) => at('gifts', { q: r.title }), text: () => [] },
   team: { group: 'Wedding team', icon: UsersRound, to: (r) => at('team', { q: r.title }), text: (r) => [r.text] },

@@ -22,6 +22,7 @@ import { RSVP_STATUSES, RSVP_TONES, rsvpStatus, percent, guestListLink } from '.
 import { getChosenDate, getWeddingInfo } from '../../utils/weddingInfo';
 import { WEDDING_DEFAULTS } from '../../utils/weddingDefaults';
 import { weddingSlug } from '../../utils/wedding';
+import { formatDay } from '@okjt/ui/helpers';
 
 // Admin sub-pages are lazy-loaded so each becomes its own chunk, keeping the
 // initial admin bundle small instead of shipping every screen at once.
@@ -80,7 +81,7 @@ function NextTasks({ tasks }) {
           <li key={t.id} className="flex items-center justify-between gap-3 py-3">
             <span className="min-w-0 truncate font-medium text-ink">{t.title}</span>
             <span className={`shrink-0 text-sm ${overdue ? 'font-semibold text-red-600' : 'text-tone-500'}`}>
-              {t.due_date ? `${overdue ? 'Overdue · ' : ''}${new Date(`${t.due_date}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}` : 'No date'}
+              {t.due_date ? `${overdue ? 'Overdue · ' : ''}${formatDay(t.due_date, { year: false })}` : 'No date'}
             </span>
           </li>
         );
@@ -165,7 +166,7 @@ function DashboardOverview() {
             {bigDay ? (
               <>
                 <p className="font-display text-4xl font-light text-ink">{bigDay}</p>
-                <p className="mt-2 text-sm text-tone-600">{[countdown.date.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), venue].filter(Boolean).join(' · ')}</p>
+                <p className="mt-2 text-sm text-tone-600">{[formatDay(countdown.date, { weekday: 'long', month: 'long' }), venue].filter(Boolean).join(' · ')}</p>
               </>
             ) : <p className="text-tone-600">Set the wedding date in Settings to see the countdown.</p>}
           </Block>

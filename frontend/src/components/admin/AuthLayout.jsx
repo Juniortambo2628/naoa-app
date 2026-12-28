@@ -2,6 +2,7 @@ import { CalendarHeart, Users, Armchair, Palette, Images, Mail } from 'lucide-re
 import { AuthLayout as KitAuthLayout } from '@okjt/dashboard';
 import { useOptionalContent } from '../../context/ContentContext';
 import { weddingSlug } from '../../utils/wedding';
+import { formatDay } from '@okjt/ui/helpers';
 
 /**
  * Naoa's sign-in pages (login, 2FA, accept invite): the OKJT kit's layout
@@ -64,7 +65,7 @@ function Showcase() {
           <div className="text-lg font-semibold leading-tight">{names}</div>
           {validDate && (
             <div className="text-[11px] text-white/60 mt-0.5">
-              {date.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}
+              {formatDay(date, { month: 'long' })}
             </div>
           )}
           <div className="mt-4 rounded-2xl bg-white/[0.06] border border-white/10 p-3">

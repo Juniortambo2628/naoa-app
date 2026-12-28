@@ -4,14 +4,12 @@
 @import "leaflet/dist/leaflet.css";
 /* The dashboard's cards as blurred glass; its colours are under "The dashboard's look" below. */
 @import "@okjt/dashboard/glass.css";
+/* "fit": screens tall enough for the fixed-height admin pages, where only the list rows scroll. */
+@import "@okjt/dashboard/fit.css";
 /* The kit's components ship their class names in dist/: let Tailwind see them. */
 @source "../node_modules/@okjt/site/dist";
 @source "../node_modules/@okjt/ui/dist";
 @source "../node_modules/@okjt/dashboard/dist";
-
-/* "fit": desktop viewports tall enough for the fixed-height admin listing
-   layout (AdminPageLayout `fill`), where only the list rows scroll. */
-@custom-variant fit (@media (min-width: 64rem) and (min-height: 40rem));
 
 /* Dialogs and menus of the dashboard's own: solid, so nothing runs behind their words. */
 @utility bg-solid {

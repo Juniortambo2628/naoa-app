@@ -1,3 +1,5 @@
+import { formatMoney as kitMoney } from '@okjt/ui/helpers';
+
 /**
  * Words for the budget page. Category and method keys match the backend
  * (BudgetItem::CATEGORIES, BudgetPayment::METHODS).
@@ -27,7 +29,7 @@ export const PAYMENT_METHODS = { mpesa: 'M-Pesa', cash: 'Cash', bank: 'Bank tran
 /** "KES 120,000" — whole amounts; budgets don't need cents. */
 export function formatMoney(amount, currency = 'KES') {
   if (amount === null || amount === undefined || amount === '') return '—';
-  return `${currency} ${Math.round(Number(amount)).toLocaleString('en-KE')}`;
+  return kitMoney(amount, { currency });
 }
 
 /** "Aug 2026" from "2026-08". */

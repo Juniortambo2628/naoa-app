@@ -7,6 +7,7 @@ import { AdminPageHero, AdminRecordTable, AdminSummaryCards, EmptyState, useAdmi
 import Page from '../../components/admin/Page';
 import { useBackups } from '../../hooks/useApiHooks';
 import { backupService } from '../../services/api';
+import { formatDayTime } from '@okjt/ui/helpers';
 
 const LABELS = {
   manual: { text: 'Manual', tone: 'ok' },
@@ -67,7 +68,7 @@ export default function AdminBackups() {
     key: (backup) => backup.name,
     confirm: (backup) => ({
       title: 'Restore this backup?',
-      message: `All guests, RSVPs, settings and other data will be replaced with the copy from ${new Date(backup.created_at).toLocaleString()}. A safety backup of the current data is taken first, so this can be undone.`,
+      message: `All guests, RSVPs, settings and other data will be replaced with the copy from ${formatDayTime(backup.created_at)}. A safety backup of the current data is taken first, so this can be undone.`,
       confirmLabel: 'Restore',
       tone: 'danger',
       requireText: 'RESTORE',
@@ -92,7 +93,7 @@ export default function AdminBackups() {
     || deleteBackup.isPending(backup.name) || verifyBackup.isPending(`verify:${backup.name}`);
 
   const pick = useRowSelection(backups, (backup) => ({
-    label: new Date(backup.created_at).toLocaleString(),
+    label: formatDayTime(backup.created_at),
     actions: [
       // Test-restores it into a throwaway database.
       { id: 'verify', label: isWorking(backup) && verifyBackup.pending ? 'Verifying…' : 'Verify', icon: ShieldCheck, onClick: () => verify(backup), disabled: !!busy },
@@ -152,10 +153,10 @@ export default function AdminBackups() {
           {...pick.table}
           label="Stored backups"
           rows={backups}
-          detailTitle={(backup) => new Date(backup.created_at).toLocaleString()}
+          detailTitle={(backup) => formatDayTime(backup.created_at)}
           empty={<EmptyState icon={DatabaseBackup} message="No backups yet" action={{ label: 'Back up now', onClick: () => create(false) }} />}
           columns={[
-            { id: 'created', label: 'Created', primary: true, render: (b) => new Date(b.created_at).toLocaleString(), detail: ago },
+            { id: 'created', label: 'Created', primary: true, render: (b) => formatDayTime(b.created_at), detail: ago },
             { id: 'type', label: 'Type', width: '10rem', phone: true, render: (b) => <Badge tone={typeOf(b).tone}>{typeOf(b).text}</Badge> },
             { id: 'contents', label: 'Contents', render: (b) => `${b.rows} records in ${b.tables} tables${b.includes_uploads ? ' + photos' : ''}` },
             { id: 'size', label: 'Size', width: '6rem', align: 'right', render: (b) => formatSize(b.size) },

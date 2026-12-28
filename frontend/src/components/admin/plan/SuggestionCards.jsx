@@ -5,8 +5,8 @@ import { AdminModal, useAdminAction } from '@okjt/dashboard';
 import { useSuggestions } from '../../../hooks/useApiHooks';
 import { suggestionService } from '../../../services/api';
 import { Block, Notice } from '../Page';
+import { formatDay } from '@okjt/ui/helpers';
 
-const niceDate = (d) => new Date(`${d}T00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 
 /**
  * Suggestions raised by what changed in the plan (the bridal party was added,
@@ -39,7 +39,7 @@ export default function SuggestionCards({ rules = null }) {
             {s.detail && <p className="text-sm text-tone-500">{s.detail}</p>}
             <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-body">
               {s.tasks.map((t) => (
-                <li key={t.title}>{t.title}{t.due_date && <span className="text-tone-500"> · by {niceDate(t.due_date)}</span>}</li>
+                <li key={t.title}>{t.title}{t.due_date && <span className="text-tone-500"> · by {formatDay(t.due_date)}</span>}</li>
               ))}
             </ul>
             <div className="mt-3 flex flex-wrap gap-2">

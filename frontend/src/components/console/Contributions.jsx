@@ -4,6 +4,7 @@ import { toast } from 'react-hot-toast';
 import { Flag, Loader2, Search, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { consoleService } from '../../services/api';
 import { traditionBySlug } from '../../config/traditions';
+import { formatDay } from '@okjt/ui/helpers';
 
 const FILTERS = [
   ['flagged', 'Reported'],
@@ -45,7 +46,7 @@ function Row({ c, onModerate, busy }) {
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <span className={`rounded-full px-2 py-0.5 font-medium ${STATUS_STYLE[c.status]}`}>{STATUS_LABEL[c.status] ?? c.status}</span>
         <span className="font-medium text-body">{placeOf(c)}</span>
-        <span className="text-muted">· {new Date(c.created_at).toLocaleDateString(undefined, { dateStyle: 'medium' })}</span>
+        <span className="text-muted">· {formatDay(c.created_at)}</span>
         <span className="inline-flex items-center gap-1 text-muted"><ThumbsUp className="h-3 w-3" aria-hidden="true" />{c.upvotes}</span>
         <span className="inline-flex items-center gap-1 text-muted"><ThumbsDown className="h-3 w-3" aria-hidden="true" />{c.downvotes}</span>
       </div>

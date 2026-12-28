@@ -1,12 +1,11 @@
 import { siteUrl, weddingSlug } from './wedding';
+import { formatDay } from '@okjt/ui/helpers';
 
 /** The link a guest opens for their invitation to one event (the wedding day's has no ?event). */
 export const eventInvitationLink = (code, eventId) => `${siteUrl()}/invitation/${code}${eventId ? `?event=${eventId}` : ''}`;
 
 /** "Sat 14 Nov 2026" for an event date (YYYY-MM-DD or ISO), or '' when there is none. */
-export const formatEventDate = (date) => (date
-  ? new Date(`${String(date).slice(0, 10)}T00:00:00`).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
-  : '');
+export const formatEventDate = (date) => formatDay(date && String(date).slice(0, 10), { weekday: 'short' });
 
 /** The events other than the wedding day a guest is invited to. */
 export const otherEvents = (guest) => (guest?.invited_events || []).filter((e) => !e.is_main);

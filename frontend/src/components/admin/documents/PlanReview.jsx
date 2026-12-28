@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { CheckCircle2, UserPlus } from 'lucide-react';
 import { Button } from '@okjt/ui';
 import { TwoPaneDialog } from '@okjt/dashboard';
+import { formatDay } from '@okjt/ui/helpers';
 
 
 const KIND_NAMES = { programme: 'Programme', room_list: 'Room list', key_persons: 'Key persons' };
-const day = (d) => (d ? new Date(`${d}T00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '—');
+const day = (d) => formatDay(d, { year: false, none: '—' });
 
 /**
  * Checking a programme, room list or key-persons sheet before it goes into

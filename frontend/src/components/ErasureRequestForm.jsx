@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Mail, Phone, Send, User } from 'lucide-react';
 import { Button } from '@okjt/ui';
 import { privacyService } from '../services/api';
+import { formatDay } from '@okjt/ui/helpers';
 
 const inputClass = 'w-full pl-12 pr-4 py-4 rounded-2xl border-2 border-stone-100 focus:border-[#A67B5B] focus:ring-0 transition-all outline-none bg-stone-50/30';
 
@@ -38,7 +39,7 @@ export default function ErasureRequestForm({ hosts, days = 14 }) {
   if (done !== null) {
     return (
       <div role="status" className="text-stone-700">
-        Thank you. {hosts} have been told and have until {new Date(`${done}T00:00`).toLocaleDateString(undefined, { dateStyle: 'long' })} to delete your details. If they don’t, Naoa deletes them for you.
+        Thank you. {hosts} have been told and have until {formatDay(done, { month: 'long' })} to delete your details. If they don’t, Naoa deletes them for you.
       </div>
     );
   }
