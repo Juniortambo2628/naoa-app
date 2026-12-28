@@ -21,7 +21,7 @@ export default function InvitationAddMenu({ onAdd }) {
         title="Add an element to this page"
       >
         <span className="hidden sm:inline">Add</span>
-        <ChevronDown className={`transition-transform ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`transition-transform ${open ? '' : 'rotate-180'}`} />
       </Button>
       <AnimatePresence>
         {open && (

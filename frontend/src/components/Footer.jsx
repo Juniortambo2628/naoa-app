@@ -9,7 +9,7 @@ import { getCoupleNames, getWeddingDateText } from '../utils/weddingInfo';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { isVisible, getContent: getFromContext, contents, settings } = useContent();
   const getTxt = (field, fallback) => getFromContext('footer', field, i18n.language, fallback);
   const { coupleNames } = getCoupleNames(settings, contents, i18n.language);
@@ -41,7 +41,7 @@ export default function Footer() {
             className="text-lg"
             style={{ color: '#6B5D52', fontFamily: "'Cormorant Garamond', serif" }}
           >
-             {getWeddingDateText(contents, i18n.language, settings)}
+             {getWeddingDateText(contents, i18n.language, settings) || t('rsvp.events.date_tbc')}
           </p>
         </motion.div>
 

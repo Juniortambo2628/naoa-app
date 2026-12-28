@@ -44,6 +44,7 @@ function DraggableMarker({ position, onDragEnd }) {
     <Marker
       position={position}
       icon={pinIcon}
+      title="The chosen place"
       draggable
       eventHandlers={{
         dragend(e) {

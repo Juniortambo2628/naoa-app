@@ -38,7 +38,7 @@
         @php
             $dateRaw = ! empty($event) && $event->event_date
                 ? $event->event_date->format('Y-m-d').($event->event_time ? ' '.$event->event_time->format('H:i') : '')
-                : \App\Support\WeddingInfo::weddingDate();
+                : (empty($event) ? \App\Support\WeddingInfo::weddingDate() : '');
             $dateClean = str_replace(['-', ':', ' '], '', substr($dateRaw, 0, 16));
 
             $venue = ! empty($event) ? ($event->venue ?? '') : \App\Support\WeddingInfo::venueName();
@@ -55,6 +55,7 @@
             $icsUrl = \App\Support\WeddingInfo::calendarUrl($dateRaw, $venue, $title);
         @endphp
 
+        @if($dateRaw !== '')
         <div style="margin-top: 30px; padding: 20px; border-top: 1px solid #F0ECE9;">
             <p style="font-size: 13px; color: #8C8279; margin-bottom: 15px;">Add this celebration to your calendar:</p>
             <div style="text-align: center;">
@@ -62,13 +63,14 @@
                 <a href="{{ $icsUrl }}" target="_blank" style="display: inline-block; font-size: 12px; color: #A67B5B; text-decoration: none; padding: 10px 20px; border: 1px solid #A67B5B; border-radius: 50px; margin: 5px;">Apple / Outlook (.ics)</a>
             </div>
         </div>
+        @endif
 
         <p style="font-size: 12px; color: #A67B5B; margin-top: 25px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px;">
             A personalized invitation card is attached
         </p>
         
         <p style="font-size: 14px; color: #8C8279; margin-top: 40px; font-style: italic;">
-            Please respond by {{ $rsvpDeadline }}.
+            {{ $rsvpDeadline ? "Please respond by {$rsvpDeadline}." : 'Please respond as soon as you can.' }}
         </p>
     </div>
 @endsection

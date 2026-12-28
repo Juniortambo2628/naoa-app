@@ -50,25 +50,28 @@ function WeddingDayInvitation() {
 
     // Which parts of the page the admin has switched on (Settings → Guest Invitation Page).
     const show = resolveInvitationSections(settings?.invitation_sections);
+    // Centralized wedding details (Settings-first, Content Manager fallback).
+    const weddingInfo = getWeddingInfo(settings, content);
+    // The couple may not have chosen a date, or put the venue on the map, yet.
+    const hasDate = Boolean(weddingInfo.wedding_date);
+    const showMap = show.map && Boolean(weddingInfo.venue_lat && weddingInfo.venue_lng);
     const detailCount = [show.when, show.where].filter(Boolean).length;
-    const infoCount = [show.map, show.weather].filter(Boolean).length;
+    const infoCount = [showMap, show.weather].filter(Boolean).length;
     const showRsvpButton = show.rsvp && guest?.rsvp_status === 'pending';
 
     // Every page of the invitation, flattened for rendering (backward compatible
     // with legacy single-page themes).
     const invitationPages = normalizePages(design);
 
-    // Centralized wedding details (Settings-first, Content Manager fallback).
-    const weddingInfo = getWeddingInfo(settings, content);
     const weddingDate = weddingInfo.wedding_date;
     const venueName = weddingInfo.venue_name;
     const venueAddress = weddingInfo.venue_address || 'Kenya';
-    const venueLat = weddingInfo.venue_lat || '-1.2921';
-    const venueLng = weddingInfo.venue_lng || '36.8219';
+    const venueLat = weddingInfo.venue_lat;
+    const venueLng = weddingInfo.venue_lng;
 
     const eventTime = content?.event_details?.content?.time || '2:00 PM';
 
-    const weddingDateText = getWeddingDateText(content, 'en', settings);
+    const weddingDateText = getWeddingDateText(content, 'en', settings) || 'Date to be confirmed';
     const coupleNames = weddingInfo.couple_names;
     const cardSettings = { wedding_date: weddingDate, couple_names: coupleNames, venue_name: venueName, venue_address: venueAddress, venue_lat: venueLat, venue_lng: venueLng };
 
@@ -213,7 +216,7 @@ function WeddingDayInvitation() {
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             Official Invitation
                         </div>
-                        <h1 className="text-4xl md:text-5xl font-serif text-stone-800 leading-tight">
+                        <h1 className="text-4xl md:text-5xl font-serif text-stone-800! leading-tight">
                             Hi {guest.name}, <br />
                             <span className="text-palette-cinnamon">You're Invited!</span>
                         </h1>
@@ -229,7 +232,7 @@ function WeddingDayInvitation() {
                             <div className="w-10 h-10 bg-palette-forest/10 text-palette-forest rounded-xl flex items-center justify-center mb-4 group-hover:bg-palette-forest group-hover:text-white transition-colors">
                                 <Calendar className="w-5 h-5" />
                             </div>
-                            <h3 className="font-bold text-palette-olive! mb-1 italic">When</h3>
+                            <h3 className="font-bold text-palette-forest! mb-1 italic">When</h3>
                             <p className="text-sm text-stone-500">{weddingDateText}</p>
                         </div>
                         )}
@@ -238,14 +241,14 @@ function WeddingDayInvitation() {
                             <div className="w-10 h-10 bg-palette-forest/10 text-palette-forest rounded-xl flex items-center justify-center mb-4 group-hover:bg-palette-forest group-hover:text-white transition-colors">
                                 <MapPin className="w-5 h-5" />
                             </div>
-                            <h3 className="font-bold text-palette-olive! mb-1 italic">Where</h3>
+                            <h3 className="font-bold text-palette-forest! mb-1 italic">Where</h3>
                             <p className="text-sm text-stone-500">{venueName}</p>
                         </div>
                         )}
                     </div>
                     )}
 
-                    {(showRsvpButton || show.calendar) && (
+                    {(showRsvpButton || (show.calendar && hasDate)) && (
                     <div className="pt-4 flex flex-col sm:flex-row gap-4">
                         {/* Only prompt for RSVP while the guest hasn't responded yet. */}
                         {showRsvpButton && (
@@ -260,7 +263,7 @@ function WeddingDayInvitation() {
                             </Button>
                         )}
 
-                        {show.calendar && (
+                        {show.calendar && hasDate && (
                         <div className="flex flex-col gap-2 flex-1">
                             <Button size="lg" icon={Calendar} onClick={downloadIcs}>
                                 Add to Calendar
@@ -292,7 +295,7 @@ function WeddingDayInvitation() {
                     {/* The guest's invitations to the events around the wedding day */}
                     {otherEvents(guest).length > 0 && (
                         <div className="bg-white p-6 rounded-2xl border border-palette-light-brown/40 shadow-sm">
-                            <h3 className="font-bold text-palette-olive! mb-3 italic">Your other invitations</h3>
+                            <h3 className="font-bold text-palette-forest! mb-3 italic">Your other invitations</h3>
                             <ul className="space-y-2">
                                 {otherEvents(guest).map((event) => (
                                     <li key={event.id}>
@@ -325,7 +328,7 @@ function WeddingDayInvitation() {
                     {/* Guest Info Panel: Maps + Weather */}
                     {infoCount > 0 && (
                     <div className={`grid grid-cols-1 gap-4 ${infoCount === 2 ? 'md:grid-cols-2' : ''}`}>
-                        {show.map && <MapsETA 
+                        {showMap && <MapsETA 
                             venueName={venueName}
                             venueAddress={venueAddress}
                             venueLat={venueLat}
@@ -351,7 +354,7 @@ function WeddingDayInvitation() {
 
             <footer className="py-12 border-t border-stone-100 mt-20 text-center">
                 <p className="text-stone-400 text-xs uppercase tracking-widest font-medium">
-                    {coupleNames} Wedding {new Date(weddingDate).getFullYear()}
+                    {coupleNames} Wedding {hasDate && new Date(weddingDate).getFullYear()}
                 </p>
             </footer>
 

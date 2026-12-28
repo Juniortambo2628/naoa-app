@@ -34,7 +34,7 @@ export default function LanguageSwitcher() {
     <div className="relative" ref={containerRef}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        aria-label="Change language"
+        aria-label={`${currentLang.native} ${currentLang.code.toUpperCase()}, change language`}
         aria-haspopup="true"
         aria-expanded={isOpen}
         className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-stone-600 hover:text-[#A67B5B] hover:bg-stone-50 rounded-lg transition-all"

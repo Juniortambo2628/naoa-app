@@ -14,9 +14,8 @@ export default function GiftImage({ src, alt, className = '' }) {
   if (!url || failedSrc === url) {
     return (
       <div
-        role="img"
+        {...(alt ? { role: 'img', 'aria-label': alt } : { 'aria-hidden': true })}
         data-gift-placeholder
-        aria-label={alt}
         className={`flex items-center justify-center bg-gradient-to-br from-[#F8E8E0] to-[#E8D5C4] text-[#A67B5B] ${className}`}
       >
         <Gift className="w-1/3 h-1/3 max-w-12 max-h-12 opacity-60" aria-hidden="true" />

@@ -67,7 +67,6 @@ export default function GuestNotices({ notices, variant = 'floating' }) {
         type="button"
         onClick={() => setOpen(v => !v)}
         aria-expanded={open}
-        aria-label={open ? 'Hide guest notices' : 'Show guest notices'}
         className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-md border border-palette-light-brown/40 text-[11px] font-semibold text-palette-cinnamon shadow-sm hover:bg-white transition-colors"
       >
         <Info className="w-3.5 h-3.5" aria-hidden="true" />

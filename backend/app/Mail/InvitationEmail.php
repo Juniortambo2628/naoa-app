@@ -52,17 +52,10 @@ class InvitationEmail extends Mailable
         $this->subjectText = \App\Models\Setting::getValue('email_invitation_subject', 'You are invited! '.\App\Support\WeddingInfo::coupleNames().'\'s Wedding');
         $this->messageText = \App\Models\Setting::getValue('email_invitation_message', 'We are delighted to invite you to celebrate our wedding day.');
 
-        $weddingDateRaw = \App\Support\WeddingInfo::weddingDate();
-        try {
-            $date = \Carbon\Carbon::parse($weddingDateRaw);
-            $this->weddingDateFormatted = $date->format('F jS, Y');
-            // Suggest an RSVP deadline of 1 month prior
-            // Since `subMonth` modifies the instance, we create a copy
-            $this->rsvpDeadline = \Carbon\Carbon::parse($weddingDateRaw)->subMonth()->format('F jS, Y');
-        } catch (\Exception $e) {
-            $this->weddingDateFormatted = 'your upcoming wedding date';
-            $this->rsvpDeadline = 'one month before the event';
-        }
+        $date = \App\Support\WeddingInfo::weddingDate();
+        $this->weddingDateFormatted = $date === '' ? 'a date to be confirmed' : \App\Support\WeddingInfo::weddingDateText();
+        // A month before the wedding, never a day that has gone.
+        $this->rsvpDeadline = $date === '' ? null : \Carbon\Carbon::parse($date)->subMonth()->max(now())->format('F jS, Y');
     }
 
     /** Wording, link and date for an invitation to one of the other events. */
@@ -75,7 +68,7 @@ class InvitationEmail extends Mailable
         $this->weddingDateFormatted = $event->event_date?->format('F jS, Y') ?? 'a date to be confirmed';
         $this->rsvpDeadline = $event->event_date
             ? $event->event_date->copy()->subWeeks(2)->max(now())->format('F jS, Y')
-            : 'as soon as you can';
+            : null;
     }
 
     /**

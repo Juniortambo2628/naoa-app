@@ -128,13 +128,11 @@
             <div class="header">
                 @php
                     $coupleNames = \App\Support\WeddingInfo::coupleNames();
-                    $dateRaw = \App\Support\WeddingInfo::weddingDate();
-                    $formattedDate = \Carbon\Carbon::parse($dateRaw)->format('F jS, Y');
                     $location = \App\Support\WeddingInfo::venueAddress(\App\Support\WeddingInfo::venueName());
                 @endphp
                 <div class="names">{{ $coupleNames }}</div>
                 <div class="ornament">&mdash;</div>
-                <div class="date-line">{{ $formattedDate }} • {{ $location }}</div>
+                <div class="date-line">{{ implode(' • ', array_filter([\App\Support\WeddingInfo::weddingDateText(), $location])) }}</div>
             </div>
             
             <div class="content">

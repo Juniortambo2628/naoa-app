@@ -3,7 +3,6 @@ import Moveable from 'react-moveable';
 import { Lock } from 'lucide-react';
 import { getAssetUrl } from '../../services/api';
 import { getMapUrl, getCalendarUrl } from '../../utils/weddingInfo';
-import { WEDDING_DEFAULTS } from '../../utils/weddingDefaults';
 
 export default function InvitationCanvas({ 
   design, 
@@ -108,22 +107,19 @@ export default function InvitationCanvas({
           // Robust date handling to avoid timezone shifts. The configured value
           // may be a date ("YYYY-MM-DD") or datetime ("YYYY-MM-DDTHH:MM"); use
           // only the date part so UTC formatting never shifts the day.
-          let weddingDate = (weddingSettings?.wedding_date || WEDDING_DEFAULTS.weddingDate).split('T')[0];
-          const dateObj = new Date(weddingDate);
-          
-          // If we have a YYYY-MM-DD string, let's use it directly to avoid UTC issues
-          const formattedDate = dateObj.toLocaleDateString('en-US', { 
-              month: 'long', 
-              day: 'numeric', 
+          const weddingDate = (weddingSettings?.wedding_date || '').split('T')[0];
+          const formattedDate = weddingDate ? new Date(weddingDate).toLocaleDateString('en-US', {
+              month: 'long',
+              day: 'numeric',
               year: 'numeric',
               timeZone: 'UTC' // Forces UTC interpretation if the string was YYYY-MM-DD
-          });
+          }) : 'Date to be confirmed';
 
           const calInner = (
               <div className="w-full h-full px-4 py-2 text-center overflow-hidden flex flex-col justify-center">
                   <span style={{ fontSize: '9px', textTransform: 'uppercase', letterSpacing: '0.2em', color: item.color || '#A67B5B', fontWeight: 'bold', whiteSpace: 'nowrap', display: 'block', margin: '2px 0', lineHeight: 1 }}>Save the Date</span>
                   <span style={{ fontSize: `${(item.fontSize || 11)}px`, fontFamily: 'serif', fontWeight: 'bold', color: '#292524', whiteSpace: 'nowrap', display: 'block', margin: '4px 0', lineHeight: 1.2 }}>{formattedDate}</span>
-                  <span style={{ fontSize: '10px', color: '#737373', textTransform: 'uppercase', letterSpacing: '0.1em', borderTop: '1px solid #e7e5e4', display: 'block', margin: '4px 8px 0 8px', paddingTop: '6px', whiteSpace: 'nowrap', lineHeight: 1 }}>Add to Calendar</span>
+                  {weddingDate && <span style={{ fontSize: '10px', color: '#737373', textTransform: 'uppercase', letterSpacing: '0.1em', borderTop: '1px solid #e7e5e4', display: 'block', margin: '4px 8px 0 8px', paddingTop: '6px', whiteSpace: 'nowrap', lineHeight: 1 }}>Add to Calendar</span>}
               </div>
           );
 

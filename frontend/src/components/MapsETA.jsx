@@ -100,14 +100,14 @@ export default function MapsETA({ venueName, venueAddress, venueLat, venueLng })
                     <TileLayer
                         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                     />
-                    <Marker position={venuePos} icon={venueIcon}>
+                    <Marker position={venuePos} icon={venueIcon} title={venueName || 'The venue'}>
                         <Popup>
                             <strong>{venueName || 'Wedding Venue'}</strong><br />
                             {venueAddress}
                         </Popup>
                     </Marker>
                     {userLocation && (
-                        <Marker position={userLocation} icon={userIcon}>
+                        <Marker position={userLocation} icon={userIcon} title="Your location">
                             <Popup>Your Location</Popup>
                         </Marker>
                     )}

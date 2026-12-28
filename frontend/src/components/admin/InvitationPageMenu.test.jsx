@@ -21,7 +21,7 @@ describe('InvitationPageMenu', () => {
     const h = handlers()
     render(<InvitationPageMenu pages={pages} currentPage={0} {...h} />)
     fireEvent.click(screen.getByTitle(/Pages/))
-    fireEvent.click(screen.getByRole('menuitemradio', { name: /RSVP/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^2\s*RSVP/ }))
     expect(h.onGoTo).toHaveBeenCalledWith(1)
 
     fireEvent.click(screen.getByTitle(/Pages/))
