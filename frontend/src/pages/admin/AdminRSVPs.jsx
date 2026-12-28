@@ -8,6 +8,7 @@ import { Badge, labelCase } from '@okjt/ui';
 import { AdminPageHero, AdminSummaryCards, EmptyState, useSearch } from '@okjt/dashboard';
 import Page, { Block } from '../../components/admin/Page';
 import { guestListLink } from '../../utils/rsvp';
+import { formatDayTime } from '@okjt/ui/helpers';
 
 const FILTERS = [
     { id: 'all', label: 'All responses', icon: Users },
@@ -102,7 +103,7 @@ export default function AdminRSVPs() {
     return (
         <Page
             title="Responses"
-            card={selected ? { title: selected.name, description: `${selected.group ? `${selected.group} · ` : ''}Replied ${formatWhen(selected.updated_at)}`, actions: <Status status={selected.rsvp_status} /> } : {}}
+            card={selected ? { title: selected.name, description: `${selected.group ? `${selected.group} · ` : ''}Replied ${formatDayTime(selected.updated_at)}`, actions: <Status status={selected.rsvp_status} /> } : {}}
             actions={selected ? [{ id: 'open-guest', label: 'Open in guest list', icon: ExternalLink, readOnly: true, onClick: () => navigate(guestListLink({ q: selected.name })) }] : []}
             hero={
                 <AdminPageHero
@@ -151,8 +152,6 @@ export default function AdminRSVPs() {
         </Page>
     );
 }
-
-const formatWhen = (date) => new Date(date).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 
 /** "Attending · party of 3 · 2 days ago" for the panel row. */
 function responseSummary(guest) {

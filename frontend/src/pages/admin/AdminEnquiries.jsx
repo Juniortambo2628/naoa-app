@@ -6,6 +6,7 @@ import { Badge, Button } from '@okjt/ui';
 import { AdminPageHero, AdminModal, AdminTextarea, EmptyState, useSearch, useFilteredItems, useAdminAction, useBulkAdminAction } from '@okjt/dashboard';
 import Page, { PickList } from '../../components/admin/Page';
 import usePicks from '../../hooks/usePicks';
+import { formatDay } from '@okjt/ui/helpers';
 
 // One list of views: by reply status, then by who sent it.
 const VIEWS = [
@@ -117,7 +118,7 @@ export default function AdminEnquiries() {
               children: (
                 <>
                   <p className="text-sm text-tone-500 [overflow-wrap:anywhere]">
-                    {[enq.name, enq.email, TYPES[enq.type || 'guest'] || enq.type, new Date(enq.created_at).toLocaleDateString()].filter(Boolean).join(' · ')}
+                    {[enq.name, enq.email, TYPES[enq.type || 'guest'] || enq.type, formatDay(enq.created_at)].filter(Boolean).join(' · ')}
                   </p>
                   <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-body">{enq.message}</p>
                   {enq.reply_message && (

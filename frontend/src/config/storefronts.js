@@ -2,6 +2,7 @@
  * Storefronts (Phase 6): the words shared by the vendor's onboarding, the
  * public directory and the couple's booking screens.
  */
+import { formatMoney, formatNumber } from '@okjt/ui/helpers';
 
 export const CATEGORIES = {
   venue: 'Venue', catering: 'Catering', photography: 'Photography and video', music: 'Music and DJ',
@@ -50,9 +51,9 @@ export const STEPS = [
   { id: 'review', label: 'Review and publish', hint: 'Go live' },
 ];
 
-export const kes = (n) => `KES ${Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+export const kes = (n) => formatMoney(n);
 
-export const pct = (n) => `${Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 1 })}%`;
+export const pct = (n) => `${formatNumber(n, 1)}%`;
 
 /** "30% on booking", "70% 30 days before the event". */
 export const stageText = (s) => {

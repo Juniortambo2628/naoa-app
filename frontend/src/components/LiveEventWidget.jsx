@@ -5,6 +5,7 @@ import { scheduleService } from '../services/api';
 import { rememberedGuestCode } from '../utils/events';
 import { getLiveStatus, formatTime } from '../utils/liveEvent';
 import { Button } from '@okjt/ui';
+import { formatDay } from '@okjt/ui/helpers';
 
 const POLL_MS = 30000;
 const RECENT_UPDATE_MS = 2 * 3600 * 1000;
@@ -109,7 +110,7 @@ export default function LiveEventWidget({ programmeVisible = true, weddingDate, 
             <p className="text-sm font-semibold text-stone-800">{status.next.title}</p>
             <p className="text-xs text-stone-500">
               {status.state === 'before' && status.next.start.toDateString() !== now.toDateString()
-                ? status.next.start.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) + ' · '
+                ? formatDay(status.next.start, { weekday: 'short', year: false }) + ' · '
                 : ''}
               {formatTime(status.next.start)}{status.next.location ? ` · ${status.next.location}` : ''}
             </p>

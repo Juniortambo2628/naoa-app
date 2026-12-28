@@ -10,6 +10,7 @@ import Page, { Block, PickRow } from '../../components/admin/Page';
 import useRole from '../../hooks/useRole';
 import SuggestionCards from '../../components/admin/plan/SuggestionCards';
 import { TASK_CATEGORIES, REMINDER_PRESETS, bucketFor, reminderAt, reminderPresetFor } from '../../config/tasks';
+import { formatDay, formatDayTime } from '@okjt/ui/helpers';
 
 const VIEWS = [
   { id: 'open', label: 'To do', icon: ListTodo, description: 'Everything still open, soonest first' },
@@ -156,11 +157,11 @@ function TaskList({ tasks, toggle, pick }) {
           >
             <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-tone-500">
               <span>{TASK_CATEGORIES[task.category] || task.category}</span>
-              {task.due_date && <span>Due {new Date(`${task.due_date}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</span>}
+              {task.due_date && <span>Due {formatDay(task.due_date)}</span>}
               {task.assignee && <span className="inline-flex items-center gap-1"><User className="h-3 w-3" aria-hidden="true" />{task.assignee.name}</span>}
               {task.remind_at && !done && (
                 <span className="inline-flex items-center gap-1"><Bell className="h-3 w-3" aria-hidden="true" />
-                  {task.reminded_at ? 'Reminded' : `Reminder ${new Date(task.remind_at).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}`}
+                  {task.reminded_at ? 'Reminded' : `Reminder ${formatDayTime(task.remind_at, { year: false })}`}
                 </span>
               )}
             </div>

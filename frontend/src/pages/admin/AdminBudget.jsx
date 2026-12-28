@@ -14,6 +14,7 @@ import { BUDGET_CATEGORIES, PAYMENT_METHODS, categoryLabel, formatMoney, monthLa
 import Page, { Block, PickRow } from '../../components/admin/Page';
 import DocumentInbox from '../../components/admin/documents/DocumentInbox';
 import BudgetAlerts from '../../components/admin/documents/BudgetAlerts';
+import { formatDay } from '@okjt/ui/helpers';
 
 const VIEWS = [
   { id: 'overview', label: 'Overview', icon: BarChart2, description: 'What to know, and where you stand' },
@@ -41,7 +42,6 @@ const TOOLTIP = {
 const today = () => new Date().toISOString().slice(0, 10);
 
 /** "4 Oct 2026" from "2026-10-04". */
-const niceDate = (ymd) => new Date(`${ymd}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 
 /**
  * Budget & spending: the total, every budget line with its estimate, agreed
@@ -94,7 +94,7 @@ export default function AdminBudget() {
     ],
   }));
   const paymentPick = useRowSelection(view === 'payments' ? (data?.items || []).flatMap((i) => i.payments) : [], (p) => ({
-    label: `${formatMoney(p.amount, data.currency)}, ${niceDate(p.paid_on)}`,
+    label: `${formatMoney(p.amount, data.currency)}, ${formatDay(p.paid_on)}`,
     actions: [{ id: 'remove-payment', label: 'Remove payment', icon: Trash2, variant: 'danger', action: deletePayment, args: [p.id] }],
   }));
   const documentSelection = view === 'documents' && doc ? {
@@ -297,7 +297,7 @@ function Items({ items, query, money, pick, onDetails, onAdd }) {
                 <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                   <span className="h-1.5 w-32 overflow-hidden rounded-full bg-tone-200"><span className="block h-full rounded-full bg-positive" style={{ width: `${item.cost ? Math.min(100, (item.paid / item.cost) * 100) : 0}%` }} /></span>
                   <span className="text-tone-600">{item.balance > 0 ? `${money(item.balance)} to pay` : 'Paid in full'}</span>
-                  {item.due_date && item.balance > 0 && <span className={overdue ? 'font-medium text-red-600' : 'text-tone-500'}>{overdue ? 'was due' : 'due'} {niceDate(item.due_date)}</span>}
+                  {item.due_date && item.balance > 0 && <span className={overdue ? 'font-medium text-red-600' : 'text-tone-500'}>{overdue ? 'was due' : 'due'} {formatDay(item.due_date)}</span>}
                 </div>
               </PickRow>
             );
@@ -322,7 +322,7 @@ function LineDialog({ item, money, deletePayment, onClose }) {
                 ['Still to pay', money(item.balance)],
                 ['Supplier', item.vendor],
                 ['Phone', item.vendor_phone],
-                ['Due', item.due_date && niceDate(item.due_date)],
+                ['Due', item.due_date && formatDay(item.due_date)],
               ].filter(([, v]) => v).map(([label, v]) => (
                 <div key={label}><dt className="text-tone-500">{label}</dt><dd className="m-0 font-semibold text-ink">{v}</dd></div>
               ))}
@@ -339,7 +339,7 @@ function LineDialog({ item, money, deletePayment, onClose }) {
                     </span>
                     <span className="text-tone-600">
                       {stage.amount > 0 ? money(stage.amount) : '—'}
-                      {stage.paid ? ' · paid' : stage.due_date ? ` · due ${niceDate(stage.due_date)}` : ''}
+                      {stage.paid ? ' · paid' : stage.due_date ? ` · due ${formatDay(stage.due_date)}` : ''}
                       {!stage.paid && !stage.refundable && stage.amount > 0 && stage.outstanding < stage.amount ? ` · ${money(stage.outstanding)} left` : ''}
                     </span>
                   </li>
@@ -352,7 +352,7 @@ function LineDialog({ item, money, deletePayment, onClose }) {
               <ul className="divide-y divide-tone-100">
                 {item.payments.map((p) => (
                   <li key={p.id} className="flex items-center justify-between gap-2 py-2 text-sm">
-                    <span className="text-tone-600">{niceDate(p.paid_on)} · {PAYMENT_METHODS[p.method] || p.method}{p.reference ? ` · ${p.reference}` : ''}{p.note ? ` · ${p.note}` : ''}</span>
+                    <span className="text-tone-600">{formatDay(p.paid_on)} · {PAYMENT_METHODS[p.method] || p.method}{p.reference ? ` · ${p.reference}` : ''}{p.note ? ` · ${p.note}` : ''}</span>
                     <span className="flex items-center gap-2"><span className="font-semibold text-ink">{money(p.amount)}</span><Button edit size="icon-sm" variant="danger" icon={Trash2} aria-label="Remove payment" title="Remove payment" action={deletePayment} args={[p.id]} /></span>
                   </li>
                 ))}
@@ -372,7 +372,7 @@ function Payments({ items, summary, money, pick }) {
       {rows.map((r) => (
         <li key={r.id} className="flex flex-wrap items-center justify-between gap-x-3 py-2.5 text-sm">
           <span><span className="font-semibold text-ink">{r.name}</span>{r.vendor ? <span className="text-tone-500"> · {r.vendor}</span> : null}</span>
-          <span className={tone}>{money(r.balance)} · {niceDate(r.due_date)}</span>
+          <span className={tone}>{money(r.balance)} · {formatDay(r.due_date)}</span>
         </li>
       ))}
     </ul>
@@ -395,7 +395,7 @@ function Payments({ items, summary, money, pick }) {
                 onPick={() => pick.onSelect(pick.selectedId === p.id ? null : p.id)}
                 trailing={<span className="font-semibold text-ink">{money(p.amount)}</span>}
               >
-                <p className="text-sm text-tone-500">{niceDate(p.paid_on)} · {PAYMENT_METHODS[p.method] || p.method}{p.reference ? ` · ${p.reference}` : ''}</p>
+                <p className="text-sm text-tone-500">{formatDay(p.paid_on)} · {PAYMENT_METHODS[p.method] || p.method}{p.reference ? ` · ${p.reference}` : ''}</p>
               </PickRow>
             ))}
           </ul>

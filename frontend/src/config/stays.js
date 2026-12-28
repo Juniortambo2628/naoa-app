@@ -1,7 +1,9 @@
+import { formatDay } from '@okjt/ui/helpers';
+
 export const MEAL_PLANS = { RO: 'Room only', BB: 'Bed and breakfast', HB: 'Half board', FB: 'Full board' };
 export const PAYERS = { couple: 'The couple', guest: 'The guest', family: 'Family' };
 
-const day = (d) => new Date(`${d}T00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+const day = (d) => formatDay(d, { year: false });
 
 /** A property's room list as WhatsApp text, one line per room. */
 export function roomListText(property, rooms) {

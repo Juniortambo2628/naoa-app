@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CopyCheck, Merge, EyeOff, Mail, Phone } from 'lucide-react';
 import { Modal, Button, labelCase } from '@okjt/ui';
+import { formatDay } from '@okjt/ui/helpers';
 
 const RSVP_STYLES = {
   confirmed: 'bg-green-100 text-green-700',
@@ -139,7 +140,7 @@ function DuplicateGroup({ group, highlighted, onMerge, onIgnore }) {
                   </td>
                   <td className="px-2 py-2.5 text-xs text-tone-500 capitalize">{guest.invitation?.status || '—'}</td>
                   <td className="px-4 py-2.5 text-xs text-tone-400 whitespace-nowrap">
-                    {guest.created_at ? new Date(guest.created_at).toLocaleDateString() : '—'}
+                    {formatDay(guest.created_at, { none: '—' })}
                   </td>
                 </tr>
               );

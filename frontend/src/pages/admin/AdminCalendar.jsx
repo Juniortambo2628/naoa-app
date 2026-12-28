@@ -6,6 +6,7 @@ import { AdminPageHero, AdminSelect, EmptyState, QueryError } from '@okjt/dashbo
 import Page, { Block } from '../../components/admin/Page';
 import { usePlanCalendar } from '../../hooks/useApiHooks';
 import { CALENDAR_KINDS, monthGrid, toKey } from '../../config/calendar';
+import { formatDay } from '@okjt/ui/helpers';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -41,7 +42,7 @@ export default function AdminCalendar() {
   };
   const jumpTo = (date) => { setView('month'); setMonth(date.slice(0, 7)); setSelected(date); };
   const toggleKind = (k) => setKinds((ks) => (ks.includes(k) ? ks.filter((x) => x !== k) : [...ks, k]));
-  const label = new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  const label = new Date(y, m - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
   const dayItems = byDay[selected] || [];
   const upcoming = items.filter((i) => i.date >= today && !i.done).slice(0, 8);
 
@@ -122,7 +123,7 @@ export default function AdminCalendar() {
                     key={date}
                     type="button"
                     onClick={() => setSelected(date)}
-                    aria-label={`${new Date(`${date}T00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}: ${list.length} ${list.length === 1 ? 'item' : 'items'}`}
+                    aria-label={`${formatDay(date, { month: 'long', year: false })}: ${list.length} ${list.length === 1 ? 'item' : 'items'}`}
                     aria-pressed={selected === date}
                     className={`min-h-14 min-w-0 rounded-lg border p-1 text-left align-top sm:min-h-20 ${selected === date ? 'border-accent bg-accent/5' : inMonth ? 'border-tone-200' : 'border-transparent'}`}
                   >
@@ -141,7 +142,7 @@ export default function AdminCalendar() {
               })}
             </div>
           </div>
-          <Block title={new Date(`${selected}T00:00`).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}>
+          <Block title={formatDay(selected, { weekday: 'long', month: 'long', year: false })}>
             <DayList items={dayItems} empty="Nothing on this day." />
           </Block>
         </div>
@@ -159,7 +160,7 @@ function DayList({ items, empty, showDate = false, onPick }) {
           <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${CALENDAR_KINDS[i.kind].dot}`} aria-hidden="true" />
           <div className="min-w-0 flex-1">
             <p className={`text-ink ${i.done ? 'line-through text-tone-500' : ''}`}>
-              {showDate && <button type="button" className="mr-2 text-sm text-accent hover:underline" onClick={() => onPick(i.date)}>{new Date(`${i.date}T00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</button>}
+              {showDate && <button type="button" className="mr-2 text-sm text-accent hover:underline" onClick={() => onPick(i.date)}>{formatDay(i.date, { year: false })}</button>}
               {i.time && <span className="mr-2 font-semibold tabular-nums">{i.time}</span>}
               <Link to={i.link} className="hover:underline">{i.title}</Link>
             </p>

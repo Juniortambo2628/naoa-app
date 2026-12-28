@@ -6,6 +6,7 @@ import { weddingService } from '../../services/api';
 import AuthLayout, { AuthError, AuthField, AuthSubmit } from '../../components/admin/AuthLayout';
 import { weddingPath } from '../../utils/wedding';
 import { pendingPlan, planPath } from '../../utils/planning';
+import { formatDay } from '@okjt/ui/helpers';
 
 const STEPS = ['Names', 'Date & venue', 'Web address', 'Review'];
 
@@ -169,7 +170,7 @@ export default function NewWedding() {
           <dl className="space-y-3 rounded-2xl border border-line bg-white p-4 text-sm">
             {[
               ['Wedding', names],
-              ['Date', form.event_date ? new Date(`${form.event_date}T00:00:00`).toLocaleDateString(undefined, { dateStyle: 'long' }) : 'To be set'],
+              ['Date', formatDay(form.event_date, { month: 'long', none: 'To be set' })],
               ['Venue', [form.venue_name, form.venue_address].filter(Boolean).join(', ') || 'To be set'],
               ['Web address', `${origin}/w/${slug}`],
             ].map(([term, value]) => (

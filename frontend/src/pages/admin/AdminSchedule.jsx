@@ -7,6 +7,7 @@ import { Badge, Button } from '@okjt/ui';
 import Page, { PickRow } from '../../components/admin/Page';
 import { TwoPaneForm, FieldError } from '@okjt/dashboard';
 import { AdminPageHero, AdminModal, EmptyState, useSearch, AdminInput, AdminTextarea, AdminSelect, useAdminAction, useRowSelection } from '@okjt/dashboard';
+import { formatDay } from '@okjt/ui/helpers';
 
 export default function AdminSchedule() {
   const navigate = useNavigate();
@@ -102,7 +103,6 @@ export default function AdminSchedule() {
 
   // The panel lists the events; the selected one's items are shown on the left.
   const activeEvent = filteredEvents.find(e => e.id === activeEventId) || filteredEvents[0] || null;
-  const formatDate = (date) => new Date(date).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 
   const pick = useRowSelection(activeEvent?.display_items || [], (item) => ({
     label: item.title,
@@ -115,7 +115,7 @@ export default function AdminSchedule() {
   return (
     <Page
         title="Events"
-        card={{ title: activeEvent?.name, description: activeEvent && [activeEvent.event_date && formatDate(activeEvent.event_date), activeEvent.event_time?.slice(0, 5), activeEvent.venue].filter(Boolean).join(' · ') }}
+        card={{ title: activeEvent?.name, description: activeEvent && [activeEvent.event_date && formatDay(activeEvent.event_date), activeEvent.event_time?.slice(0, 5), activeEvent.venue].filter(Boolean).join(' · ') }}
         selection={pick.selection}
         actions={[
           {
@@ -157,7 +157,7 @@ export default function AdminSchedule() {
           items: filteredEvents.map(event => ({
             id: event.id,
             label: event.is_main ? `${event.name} · wedding day` : event.name,
-            description: [event.event_date && formatDate(event.event_date), event.venue].filter(Boolean).join(' · '),
+            description: [event.event_date && formatDay(event.event_date), event.venue].filter(Boolean).join(' · '),
             count: event.display_items.length,
           })),
           activeId: activeEvent?.id,
@@ -255,7 +255,7 @@ function EventModal({ isOpen, onClose, onSave, event }) {
         dress_code: event.dress_code || '',
         bring: (event.bring || []).join('\n'),
     } : blankEvent();
-    const niceDate = (d) => (d ? new Date(`${d}T00:00`).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }) : null);
+    const niceDate = (d) => formatDay(d, { weekday: 'short', month: 'long', none: null });
 
     return (
         <TwoPaneForm

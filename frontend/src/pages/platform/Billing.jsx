@@ -5,8 +5,9 @@ import { ArrowLeft, CheckCircle2, Clock, CreditCard, Loader2, Receipt, Sparkles 
 import { useAuth } from '../../context/AuthContext';
 import { billingService } from '../../services/api';
 import { PLAN_COPY, limitLines, priceLabel } from '../../config/pricing';
+import { formatDay } from '@okjt/ui/helpers';
 
-const formatDate = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { dateStyle: 'long' }) : '');
+const formatDate = (iso) => formatDay(iso, { month: 'long' });
 const money = (amount, currency) => `${currency} ${new Intl.NumberFormat(undefined, { minimumFractionDigits: 2 }).format(amount)}`;
 
 function UsageBar({ label, used, max }) {

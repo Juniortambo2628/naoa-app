@@ -14,12 +14,13 @@ import { storefrontSections } from '../../components/storefront/storefrontSectio
 import {
   BOOKING_STATUS, CATEGORIES, houseRuleLines, kes, maxCapacity, priceText, saveBlob, termsLines,
 } from '../../config/storefronts';
+import { formatDay } from '@okjt/ui/helpers';
 
 const VIEWS = [
   { id: 'bookings', label: 'Your bookings', icon: CalendarCheck, description: 'Who you’ve booked, and their agreements' },
   { id: 'find', label: 'Find vendors', icon: Search, description: 'Venues, caterers, photographers…' },
 ];
-const niceDate = (d) => (d ? new Date(`${d.slice(0, 10)}T00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+const niceDate = (d) => formatDay(d?.slice(0, 10));
 const STATUS_TONE = { accepted: 'wait', confirmed: 'ok', declined: 'risk', cancelled: 'neutral' };
 
 /**

@@ -5,6 +5,7 @@ import { AdminSelect, AdminTextarea, useAdminAction } from '@okjt/dashboard';
 import { useBudget } from '../../../hooks/useApiHooks';
 import { paymentMessageService } from '../../../services/api';
 import { formatMoney } from '../../../config/budget';
+import { formatDay } from '@okjt/ui/helpers';
 
 const KIND_LABELS = {
   mpesa_send: 'M-Pesa', mpesa_till: 'M-Pesa till', mpesa_paybill: 'M-Pesa paybill', mpesa_to_bank: 'M-Pesa to bank',
@@ -17,8 +18,7 @@ const FILE_TYPES = 'application/pdf,image/jpeg,image/png,image/webp';
 /** "6 Feb 2026, 11:44" from "2026-02-06 11:44". */
 const niceWhen = (at) => {
   if (!at) return 'No date in the message';
-  const d = new Date(at.length > 10 ? at.replace(' ', 'T') : `${at}T00:00`);
-  const date = d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  const date = formatDay(at.slice(0, 10));
   return at.length > 10 ? `${date}, ${at.slice(11)}` : date;
 };
 

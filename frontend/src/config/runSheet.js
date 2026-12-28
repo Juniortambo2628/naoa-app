@@ -1,3 +1,5 @@
+import { formatDay } from '@okjt/ui/helpers';
+
 /** Run-sheet slot kinds: programme slots are the guests' programme too; the rest are the team's. */
 export const SLOT_KINDS = {
   programme: { label: 'Programme', hint: 'Guests see it on the website' },
@@ -14,7 +16,7 @@ const when = (s) => (s.end_time ? `${s.start_time}–${s.end_time}` : s.start_ti
  */
 export function runSheetText(event, slots, { team = true } = {}) {
   const shown = team ? slots : slots.filter((s) => s.kind === 'programme');
-  const head = [`*${event.name}*`, [event.event_date && new Date(`${event.event_date}T00:00`).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), event.venue].filter(Boolean).join(' · ')].filter(Boolean);
+  const head = [`*${event.name}*`, [formatDay(event.event_date, { weekday: 'long', month: 'long' }), event.venue].filter(Boolean).join(' · ')].filter(Boolean);
   const lines = shown.map((s) => {
     const extra = team ? [s.owner && `${s.owner.name} (${s.owner.label})`, s.vendor?.name, s.location].filter(Boolean) : [s.location].filter(Boolean);
     const kind = team && s.kind !== 'programme' ? ` [${SLOT_KINDS[s.kind]?.label}]` : '';

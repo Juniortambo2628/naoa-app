@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Smartphone } from 'lucide-react';
 import { myStorefrontService } from '../../services/api';
+import { formatDay } from '@okjt/ui/helpers';
 
 const STATUS = {
   none: 'Not set up',
@@ -38,7 +39,7 @@ export default function StkSetup({ stk, onChange }) {
   return (
     <section className="mt-8 rounded-3xl border border-line bg-white p-6">
       <div className="flex items-center gap-2 text-lg font-semibold"><Smartphone className="h-5 w-5 text-accent" /> M-Pesa prompts</div>
-      <div className="mt-1 text-sm text-muted">{STATUS[stk.status] || stk.status}{stk.live_at ? ` since ${new Date(`${stk.live_at}T00:00`).toLocaleDateString(undefined, { dateStyle: 'long' })}` : ''}</div>
+      <div className="mt-1 text-sm text-muted">{STATUS[stk.status] || stk.status}{stk.live_at ? ` since ${formatDay(stk.live_at, { month: 'long' })}` : ''}</div>
       <div className="mt-3 text-sm text-body">
         Couples can send an M-Pesa prompt from Naoa that pays your own paybill or till directly. Naoa never receives or holds the money; it only sees M-Pesa’s confirmation and adds the payment to the couple’s budget.
       </div>

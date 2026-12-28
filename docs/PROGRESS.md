@@ -40,6 +40,12 @@ On the day, the couple, their team or the DJ notes songs as they play, in the So
 - [x] Darker headings on invitations, names for map markers, buttons whose spoken name matches what they show, the designer's menus' arrows and Pages list
 - Tests: `NoMadeUpWeddingDateTest`, `DigitalInvitation.test.jsx`, `weddingInfo.test.js`
 
+## One way to write dates (kit 0.55, 28 December 2026)
+
+- [x] Dates and times in the dashboard, the account pages and the lists sent on WhatsApp come from the kit (`formatDay`, `formatDayTime` in `@okjt/ui/helpers`): "5 Jan 2027" and "5 Jan 2027, 14:05" for everyone. They used to follow the browser's language, so could read 1/5/2027. `utils/dates.test.js` fails if a page goes back to that
+- Left as they are: the wedding date on the couple's own site and invitation, in the guest's language (`utils/weddingInfo.js`), and times of day on guest pages
+- [x] `okjt-seo` (the kit's) in place of `scripts/write-seo.mjs`; the `fit` variant from `@okjt/dashboard/fit.css`
+
 ## RSVP reminders (by email: on; on WhatsApp: built, switched off)
 
 A guest who hasn't answered can ask, under the RSVP form, for one reminder: they give their own email address (or, once WhatsApp is switched on, their number) and tick yes (`components/RsvpReminder.jsx`, `App\Support\RsvpReminder`). `rsvps:remind` (10:00 Kenyan time) sends it a week before the date to reply by (a month before the wedding), or two days after they asked if that is later; an email that fails is tried again the next day. The email and phone the couple typed are never used. What the guest gave is kept encrypted, given to nobody, and deleted once used, answered or no longer needed. The couple sees only that a guest asked. Turning WhatsApp on: [whatsapp.md](whatsapp.md). Kevin wants no paid services for now (26 December 2026), so it stays off. Tests: `RsvpReminderTest`, `RsvpReminder.test.jsx`.

@@ -10,8 +10,9 @@ import Page, { Notice, PickRow } from '../../components/admin/Page';
 import { useRunSheet } from '../../hooks/useApiHooks';
 import { runSheetService } from '../../services/api';
 import { SLOT_KINDS, runSheetText, slotTime } from '../../config/runSheet';
+import { formatDay } from '@okjt/ui/helpers';
 
-const niceDate = (d) => (d ? new Date(`${d}T00:00`).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) : 'No date yet');
+const niceDate = (d) => formatDay(d, { weekday: 'short', none: 'No date yet' });
 
 /**
  * The run-sheet: each event's slots in time order with who's on each one
