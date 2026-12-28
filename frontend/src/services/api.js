@@ -369,6 +369,14 @@ export const playlistService = {
   remove: (id) => api.delete(`/playlist-admin/${id}`),
 };
 
+// What played at the wedding, and when ("What was that song?")
+export const playedSongService = {
+  getForGuests: () => api.get('/played-songs'),
+  getAll: () => api.get('/played-songs-admin'),
+  add: (song) => api.post('/played-songs-admin', song), // { title, artist, time? } or { playlist_song_id }
+  remove: (id) => api.delete(`/played-songs-admin/${id}`),
+};
+
 // Guestbook Admin services
 export const guestbookService = {
   getAll: () => api.get('/guestbook'),

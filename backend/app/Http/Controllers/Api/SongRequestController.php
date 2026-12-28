@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\SongRequestResource;
+use App\Models\PlayedSong;
 use App\Models\Song;
 use App\Models\SongRequest;
 use App\Traits\AdminNotifiable;
@@ -101,11 +102,19 @@ class SongRequestController extends Controller
     {
         $request->validate(['played' => 'sometimes|boolean']);
         $played = $request->boolean('played', true);
+        $wasPlayed = $songRequest->is_played;
 
         $songRequest->update([
             'is_played' => $played,
             'played_at' => $played ? ($songRequest->is_played ? $songRequest->played_at : now()) : null,
         ]);
+
+        // The log guests look songs up in says the same.
+        if ($played && ! $wasPlayed) {
+            PlayedSong::note(['title' => $songRequest->song_title, 'artist' => (string) $songRequest->artist, 'song_request_id' => $songRequest->id]);
+        } elseif (! $played) {
+            PlayedSong::where('song_request_id', $songRequest->id)->get()->each->delete();
+        }
 
         return $this->successResponse(
             ['id' => $songRequest->id, 'is_played' => $songRequest->is_played],

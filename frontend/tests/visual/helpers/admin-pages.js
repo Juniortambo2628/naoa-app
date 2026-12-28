@@ -232,7 +232,7 @@ export async function mockAllApiRoutes(page) {
       });
     }
 
-    if (url.includes('/api/playlist') && method === 'GET') {
+    if (/\/api\/(playlist|played-songs)/.test(url) && method === 'GET') {
       return route.fulfill({
         status: 200,
         contentType: 'application/json',

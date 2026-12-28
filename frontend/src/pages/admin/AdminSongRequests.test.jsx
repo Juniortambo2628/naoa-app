@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -7,7 +7,7 @@ import { SearchProvider } from '@okjt/dashboard';
 import '../../i18n';
 import AuthContext from '../../context/AuthContext';
 import AdminSongRequests from './AdminSongRequests';
-import { contentService, playlistService, songRequestService } from '../../services/api';
+import { contentService, playedSongService, playlistService, songRequestService } from '../../services/api';
 
 const requests = [
   { id: 7, song_title: 'Sura Yako', artist: 'Sauti Sol', guest_name: 'An Example Guest', is_played: false, requested_at: '1 hour ago' },
@@ -26,6 +26,7 @@ vi.mock('../../hooks/useApiHooks', () => ({
 vi.mock('../../services/api', () => ({
   songRequestService: { search: vi.fn(async () => ({ data: { songs: [] } })), setPlayed: vi.fn(), delete: vi.fn() },
   playlistService: { add: vi.fn(async () => ({ data: { added: 1, already: 0, full: false } })), addRequests: vi.fn(async () => ({ data: { added: 1, already: 0, full: false } })), reorder: vi.fn(async () => ({})), remove: vi.fn(async () => ({})) },
+  playedSongService: { getAll: vi.fn(async () => ({ data: { songs: [{ id: 5, title: 'Halo', artist: 'Beyoncé', played_at: '2027-01-02T18:40:00Z', playlist_song_id: 2 }] } })), add: vi.fn(async (song) => ({ data: { song: { title: 'Halo', played_at: '2027-01-02T18:40:00Z', ...song }, already: false } })), remove: vi.fn(async () => ({})) },
   contentService: { update: vi.fn(async () => ({})) },
 }));
 
@@ -79,6 +80,30 @@ describe('Songs: requests and the playlist', () => {
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('option')).toBeNull();
     expect(screen.getByRole('dialog', { name: 'Add a Song' })).toBeInTheDocument();
+  });
+
+  it('notes a playlist song as it plays, and says when it played', async () => {
+    open();
+    await openPlaylist();
+    expect(await screen.findByText('Played at 9:40 pm')).toBeInTheDocument();
+    await press('Halo');
+    await press(/Playing now/i);
+    expect(playedSongService.add).toHaveBeenCalledWith({ playlist_song_id: 2 });
+  });
+
+  it('keeps a log: a missed song with its time, shown to guests when ready', async () => {
+    open();
+    await userEvent.click(within(screen.getByRole('complementary', { name: 'Songs' })).getByRole('button', { name: /Song log/i }));
+    expect(await screen.findByText('9:40 pm')).toBeInTheDocument();
+    await press(/Show to guests/i);
+    expect(contentService.update).toHaveBeenCalledWith('played_songs', { is_visible: true, content: {} });
+
+    await press(/Note a song/i);
+    const dialog = screen.getByRole('dialog', { name: 'Note a Song' });
+    await userEvent.type(within(dialog).getByRole('combobox', { name: 'Song' }), 'Malaika');
+    fireEvent.change(within(dialog).getByLabelText('Time it played'), { target: { value: '20:15' } });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Add to Song Log' }));
+    expect(playedSongService.add).toHaveBeenCalledWith({ title: 'Malaika', artist: '', time: '20:15' });
   });
 
   it('is shown to guests only when the couple says so, keeping their words', async () => {

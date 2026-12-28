@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useSearch, EmptyState, AdminPageHero, ToggleButton, useAdminAction } from '@okjt/dashboard';
 import Page from '../../components/admin/Page';
 import { contentService } from '../../services/api';
-import { Layout, Check, X, Save, Eye, EyeOff, Sparkles, Home, Calendar, Users, Image as ImageIcon, Gift, Music, ListMusic, MessageSquare, HelpCircle, FileText, Globe, Clock, Mail, Languages } from 'lucide-react';
+import { Layout, Check, X, Save, Eye, EyeOff, Sparkles, Home, Calendar, Users, Image as ImageIcon, Gift, Music, ListMusic, History, MessageSquare, HelpCircle, FileText, Globe, Clock, Mail, Languages } from 'lucide-react';
 import { useContent } from '../../context/ContentContext';
 
 const MODULES = [
@@ -16,6 +16,7 @@ const MODULES = [
     { key: 'programme_page', label: 'Events Page (Full)', icon: FileText, description: 'The dedicated page showing your full wedding schedule.' },
     { key: 'songs_page', label: 'Song Requests', icon: Music, description: 'Allow guests to request songs.' },
     { key: 'playlist', label: 'Playlist', icon: ListMusic, description: 'Your playlist, on the songs page.' },
+    { key: 'played_songs', label: 'What Was That Song?', icon: History, description: 'Guests look up what played, from their invitation.' },
     { key: 'guestbook_page', label: 'Guestbook', icon: MessageSquare, description: 'Message board for guests.' },
     { key: 'faqs', label: 'FAQ Page', icon: HelpCircle, description: 'Frequently Asked Questions page.' },
     { key: 'contact', label: 'Contact Module', icon: Mail, description: 'Direct enquiry form for guests and vendors.' },
