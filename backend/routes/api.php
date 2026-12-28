@@ -32,6 +32,7 @@ use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\PageContentController;
 use App\Http\Controllers\Api\PaymentMessageController;
 use App\Http\Controllers\Api\PlanCalendarController;
+use App\Http\Controllers\Api\PlayedSongController;
 use App\Http\Controllers\Api\PlaylistController;
 use App\Http\Controllers\Api\PolaroidImageController;
 use App\Http\Controllers\Api\PrivacyController;
@@ -177,6 +178,7 @@ Route::middleware('throttle:600,1,public-read')->group(function () {
     Route::get('/gifts', [GiftController::class, 'index']);
     Route::get('/song-requests', [SongRequestController::class, 'index']);
     Route::get('/playlist', [PlaylistController::class, 'index']);
+    Route::get('/played-songs', [PlayedSongController::class, 'index']);
     Route::get('/guestbook', [GuestbookController::class, 'index']);
 });
 
@@ -519,6 +521,13 @@ Route::middleware(['auth:sanctum', EnforceRole::class])->group(function () {
         Route::post('/', [PlaylistController::class, 'store']);
         Route::put('/reorder', [PlaylistController::class, 'reorder']);
         Route::delete('/{playlistSong}', [PlaylistController::class, 'destroy']);
+    });
+
+    // What played, and when ("What was that song?")
+    Route::group(['prefix' => 'played-songs-admin'], function () {
+        Route::get('/', [PlayedSongController::class, 'manage']);
+        Route::post('/', [PlayedSongController::class, 'store']);
+        Route::delete('/{playedSong}', [PlayedSongController::class, 'destroy']);
     });
 
     // Guestbook (Admin Management)

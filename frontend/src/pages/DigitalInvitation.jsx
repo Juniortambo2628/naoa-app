@@ -13,6 +13,7 @@ import EmergencyNumbers from '../components/EmergencyNumbers';
 import GuestQuickActions from '../components/GuestQuickActions';
 import LiveEventWidget from '../components/LiveEventWidget';
 import DressCodePalette from '../components/DressCodePalette';
+import SongLookup from '../components/SongLookup';
 import GuestNotices from '../components/GuestNotices';
 import InvitationDownloadButton from '../components/InvitationDownloadButton';
 import { resolveInvitationSections } from '../utils/invitationSections';
@@ -314,6 +315,9 @@ function WeddingDayInvitation() {
                         weddingDate={weddingDate}
                         weddingDateText={weddingDateText}
                     />}
+
+                    {/* "What was that song?", once the couple shows it */}
+                    {Boolean(Number(content?.played_songs?.is_visible ?? 0)) && <SongLookup />}
 
                     {/* Dress code colours */}
                     {show.dressCode && <DressCodePalette />}

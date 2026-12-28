@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Music, ListMusic, Check, Clock, RefreshCw, Trash2, ListChecks, Plus, ArrowUp, ArrowDown, ArrowUpToLine, Eye, EyeOff } from 'lucide-react';
+import { Music, ListMusic, Check, Clock, RefreshCw, Trash2, ListChecks, Plus, ArrowUp, ArrowDown, ArrowUpToLine, Eye, EyeOff, History, Play } from 'lucide-react';
 import { usePlaylist, useSongRequests } from '../../hooks/useApiHooks';
+import { songTime } from '../../utils/songTimes';
 import { contentService, playlistService, songRequestService } from '../../services/api';
 import { useContent } from '../../context/ContentContext';
 import { Badge } from '@okjt/ui';
@@ -8,6 +9,7 @@ import { AdminPageHero, AdminSummaryCards, EmptyState, useSearch, useFilteredIte
 import Page, { PickList, PickMark } from '../../components/admin/Page';
 import AddSongDialog from '../../components/admin/AddSongDialog';
 import usePicks from '../../hooks/usePicks';
+import useSongLog from '../../hooks/useSongLog';
 import usePolling from '../../hooks/usePolling';
 
 const NONE = [];
@@ -42,7 +44,9 @@ export default function AdminSongRequests() {
 
   const { data: playlist = NONE, isLoading: playlistLoading, refetch: refetchPlaylist } = usePlaylist();
   const { contents, isVisible, updateLocalContent } = useContent();
+  const log = useSongLog(searchQuery, refetch);
   const onPlaylist = filter === 'playlist';
+  const onLog = filter === 'log';
   const shown = isVisible('playlist');
   const [ordered, setOrdered] = useState(NONE);
   const [adding, setAdding] = useState(false);
@@ -50,6 +54,8 @@ export default function AdminSongRequests() {
   useEffect(() => { setOrdered(playlist); }, [playlist]);
   const numbered = useMemo(() => ordered.map((song, index) => ({ ...song, number: index + 1 })), [ordered]);
   const playlistRows = useFilteredItems(numbered, searchQuery, (song, searchLower) => `${song.title} ${song.artist} ${song.asked_by || ''}`.toLowerCase().includes(searchLower));
+  // The latest play of each, from the log (which is the latest first).
+  const playedAt = useMemo(() => new Map([...log.songs].reverse().map((song) => [song.playlist_song_id, song.played_at])), [log.songs]);
   const taken = useMemo(() => new Set(playlist.map((song) => song.song_request_id)), [playlist]);
 
   const addSong = useAdminAction((song) => playlistService.add(song), { key: () => 'add', success: addedMessage, onSuccess: () => refetchPlaylist() });
@@ -81,7 +87,8 @@ export default function AdminSongRequests() {
     return {
       label: one ? one.title : countSongs(chosen.length),
       actions: [
-        { id: 'up', label: 'Move up', icon: ArrowUp, variant: 'secondary', hidden: fixed, disabled: at === 0, onClick: () => move(one.id, at - 1) },
+        { id: 'playing', label: 'Playing now', icon: Play, variant: 'secondary', hidden: !one, action: log.play, args: [{ playlist_song_id: one?.id }] },
+        { id: 'up', label: 'Move up', icon: ArrowUp, hidden: fixed, disabled: at === 0, onClick: () => move(one.id, at - 1) },
         { id: 'down', label: 'Move down', icon: ArrowDown, hidden: fixed, disabled: at === ordered.length - 1, onClick: () => move(one.id, at + 1) },
         { id: 'first', label: 'Move to top', icon: ArrowUpToLine, hidden: fixed, disabled: at === 0, onClick: () => move(one.id, 0) },
         { id: 'remove', label: 'Remove', icon: Trash2, variant: 'danger', action: removeSongs, args: [ids] },
@@ -89,8 +96,8 @@ export default function AdminSongRequests() {
     };
   });
 
-  const afterChange = () => { picks.clear(); refetch(); };
-  const after = { onSuccess: afterChange, onError: () => refetch() };
+  const afterChange = () => { picks.clear(); refetch(); log.refresh(); };
+  const after = { onSuccess: afterChange, onError: () => { refetch(); log.refresh(); } };
   const markPlayed = useBulkAdminAction((id) => songRequestService.setPlayed(id, true), after);
   const markPending = useBulkAdminAction((id) => songRequestService.setPlayed(id, false), after);
   const remove = useBulkAdminAction((id) => songRequestService.delete(id), {
@@ -117,9 +124,9 @@ export default function AdminSongRequests() {
 
   return (
     <Page
-        selection={onPlaylist ? playlistPicks.selection : picks.selection}
-        card={onPlaylist ? { description: shown ? 'Guests see this on your songs page, in this order.' : 'Only you and your team see this until you show it to guests.' } : undefined}
-        actions={onPlaylist ? [
+        selection={onLog ? log.selection : onPlaylist ? playlistPicks.selection : picks.selection}
+        card={onLog ? log.card : onPlaylist ? { description: shown ? 'Guests see this on your songs page, in this order.' : 'Only you and your team see this until you show it to guests.' } : undefined}
+        actions={onLog ? log.actions : onPlaylist ? [
           { id: 'add-song', label: 'Add a song', icon: Plus, variant: 'secondary', onClick: () => setAdding(true) },
           { id: 'show-playlist', label: shown ? 'Hide from guests' : 'Show to guests', icon: shown ? EyeOff : Eye, action: showToGuests, args: [!shown], hidden: !shown && playlist.length === 0 },
           { id: 'select-songs', label: 'Select all', icon: ListChecks, onClick: () => playlistPicks.set(playlistRows.map((song) => song.id)), hidden: playlistRows.length === 0 },
@@ -130,13 +137,13 @@ export default function AdminSongRequests() {
         hero={
           <AdminPageHero
             title="Song Requests"
-            description="What your guests want to hear, and your playlist"
+            description="What your guests want to hear, your playlist, and what played"
             breadcrumb="Songs"
           />
         }
         summary={<AdminSummaryCards cards={cards} />}
         search="Search songs…"
-        filters={onPlaylist ? undefined : { view: { options: ['list', 'grid'], value: viewMode, onChange: setViewMode } }}
+        filters={onPlaylist || onLog ? undefined : { view: { options: ['list', 'grid'], value: viewMode, onChange: setViewMode } }}
         panel={{
           id: 'songs',
           title: 'Songs',
@@ -145,14 +152,15 @@ export default function AdminSongRequests() {
           items: [
             { id: 'all', label: 'All requests', icon: Music, count: songs.length },
             { id: 'pending', label: 'Not played yet', icon: Clock, count: songs.filter(song => !song.is_played).length },
-            { id: 'played', label: 'Played', icon: Check, count: songs.filter(song => song.is_played).length },
+            { id: 'played', label: 'Played requests', icon: Check, count: songs.filter(song => song.is_played).length },
             { id: 'playlist', label: 'Our playlist', icon: ListMusic, count: playlist.length },
+            { id: 'log', label: 'Song log', icon: History, count: log.songs.length },
           ],
           activeId: filter,
           onChange: setFilter,
         }}
       >
-        {onPlaylist ? (
+        {onLog ? log.view : onPlaylist ? (
           playlistLoading ? (
             <EmptyState loading />
           ) : playlistRows.length === 0 ? (
@@ -172,7 +180,9 @@ export default function AdminSongRequests() {
                 children: (
                   <>
                     {song.artist && <p className="text-sm text-tone-600">{song.artist}</p>}
-                    {song.asked_by && <p className="mt-1 text-xs text-tone-500">Asked for by {song.asked_by}</p>}
+                    {(song.asked_by || playedAt.has(song.id)) && (
+                      <p className="mt-1 text-xs text-tone-500">{[song.asked_by && `Asked for by ${song.asked_by}`, playedAt.has(song.id) && `Played at ${songTime(playedAt.get(song.id))}`].filter(Boolean).join(' · ')}</p>
+                    )}
                   </>
                 ),
               })}
@@ -200,6 +210,7 @@ export default function AdminSongRequests() {
           />
         )}
         <AddSongDialog isOpen={adding} onClose={() => setAdding(false)} action={addSong} />
+        {log.dialog}
     </Page>
   );
 }
