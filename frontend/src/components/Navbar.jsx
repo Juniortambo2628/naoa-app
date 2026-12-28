@@ -29,14 +29,14 @@ export default function Navbar() {
     { name: t('nav.events'), path: '/programme', section: 'programme_page' },
     { name: t('nav.gifts') || 'Registry', path: '/gifts', section: 'gifts' },
     { name: t('nav.gallery'), path: '/gallery', section: 'gallery' },
-    { name: t('nav.songs') || 'Pour Jamz', path: '/songs', section: 'songs_page' },
+    { name: t('nav.songs') || 'Pour Jamz', path: '/songs', section: ['songs_page', 'playlist'] },
     { name: t('nav.guestbook') || 'Write to Us', path: '/guestbook', section: 'guestbook_page' },
     { name: 'FAQs', path: '/faq', section: 'faqs' },
     { name: 'Contact', path: '/contact', section: 'contact' },
   ];
 
   const filteredLinks = navLinks.filter(link => {
-    return isVisible(link.section);
+    return [link.section].flat().some(isVisible);
   });
   const isActive = (path) => location.pathname === path;
 

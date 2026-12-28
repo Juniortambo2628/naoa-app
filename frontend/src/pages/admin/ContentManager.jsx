@@ -121,6 +121,14 @@ const SECTIONS = [
         ]
     },
     {
+        key: 'playlist',
+        label: 'Playlist',
+        fields: [
+            { key: 'title', label: 'Title', type: 'text' },
+            { key: 'description', label: 'Subtitle/Description', type: 'textarea' }
+        ]
+    },
+    {
         key: 'guestbook_page',
         label: 'Guestbook Page',
         fields: [
@@ -160,7 +168,7 @@ const SECTIONS = [
 const PAGES = [
     { id: 'home', label: 'Home Page', sections: ['home_hero', 'countdown', 'our_story', 'events', 'gallery', 'rsvp', 'gifts', 'footer'] },
     { id: 'programme', label: 'Events Page', sections: ['programme_page'] },
-    { id: 'songs', label: 'Song Requests', sections: ['songs_page'] },
+    { id: 'songs', label: 'Songs', sections: ['songs_page', 'playlist'] },
     { id: 'guestbook', label: 'Guestbook', sections: ['guestbook_page'] },
     { id: 'faqs', label: 'FAQs', sections: ['faqs'] },
     { id: 'contact', label: 'Contact', sections: ['contact'] }

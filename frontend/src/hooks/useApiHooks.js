@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   guestService, settingService, galleryService, contentService,
   giftService, guestbookService, faqService, enquiryService,
-  songRequestService, scheduleService, tableService,
+  songRequestService, playlistService, scheduleService, tableService,
   notificationService, analyticsService, checkinService,
   polaroidService, weatherService, userService, backupService,
   budgetService, documentService, taskService, eventService,
@@ -276,6 +276,16 @@ export const useSongRequests = () => {
     queryFn: async () => {
       const { data } = await songRequestService.getAll();
       return data;
+    },
+  });
+};
+
+export const usePlaylist = () => {
+  return useQuery({
+    queryKey: ['playlist'],
+    queryFn: async () => {
+      const { data } = await playlistService.getAll();
+      return data?.songs ?? [];
     },
   });
 };

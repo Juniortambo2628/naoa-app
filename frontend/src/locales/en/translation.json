@@ -227,7 +227,12 @@
     "submit": "Request Song",
     "success": "Song added to the queue!",
     "queue": "Song Queue",
-    "empty": "No songs requested yet. Be the first!"
+    "empty": "No songs requested yet. Be the first!",
+    "playlist": "Our Playlist",
+    "playlist_text": "The songs we’ve chosen for our celebration",
+    "playlist_all": "See all {{total}} songs",
+    "playlist_empty": "We’re still choosing our songs. Come back soon!",
+    "playlist_failed": "The playlist didn’t load. Please try again in a moment."
   },
   "guestbook": {
     "title": "Well Wishes",
