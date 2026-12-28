@@ -65,6 +65,7 @@ function LocationMap({ position, onPositionChange }) {
         <Marker 
           position={position} 
           icon={createIcon()}
+          title="Your place on the map"
           draggable={true}
           eventHandlers={{
             dragend: (e) => {

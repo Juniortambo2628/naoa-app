@@ -21,7 +21,6 @@
 import { WEDDING_DEFAULTS } from './weddingDefaults';
 import { localized } from '../config/languages';
 
-const DEFAULT_DATE = WEDDING_DEFAULTS.weddingDate;
 
 // Map the app's language codes to BCP-47 locales for date formatting.
 const LOCALE_MAP = { en: 'en-US', zh: 'zh-CN', ms: 'ms-MY', luo: 'en-US' };
@@ -55,7 +54,7 @@ const firstOf = (locale, ...candidates) => {
  * time so the displayed day never shifts across timezones.
  */
 export function formatWeddingDate(weddingDate, locale = 'en') {
-  const raw = (weddingDate || DEFAULT_DATE).split('T')[0];
+  const raw = (weddingDate || '').split('T')[0];
   const [y, m, d] = raw.split('-').map(Number);
   if (!y || !m || !d) return '';
   const dateObj = new Date(y, m - 1, d);
@@ -69,16 +68,9 @@ export function formatWeddingDate(weddingDate, locale = 'en') {
 }
 
 /**
- * The machine-readable wedding date (ISO). Settings first, then the legacy
- * Content Manager countdown value, then the canonical default.
- */
-export function getWeddingDate(settings = {}, content = {}) {
-  return getChosenDate(settings, content) || DEFAULT_DATE;
-}
-
-/**
- * The date the couple chose (ISO), or '' while they haven't: for anything that
- * tells people when the wedding is, such as a countdown.
+ * The date the couple chose (ISO), or '' while they haven't: Settings first,
+ * then the legacy Content Manager countdown value. Never a made-up date: a
+ * guest would believe it.
  */
 export function getChosenDate(settings = {}, content = {}) {
   return firstOf('en', settings?.wedding_date, content?.countdown?.content?.wedding_date) || '';
@@ -88,7 +80,7 @@ export function getChosenDate(settings = {}, content = {}) {
  * The human-readable wedding date string shown across the public pages (hero,
  * footer, programme). Prefers the Settings date (auto-formatted per language),
  * then the admin-entered Content Manager display text, then a formatted
- * countdown date — never a hardcoded literal.
+ * countdown date, or '' while there's no date: say it's to be confirmed.
  *
  * Signature keeps `(content, locale)` first for backward compatibility; pass
  * `settings` to honour the centralized date.
@@ -141,7 +133,7 @@ export function getWeddingInfo(settings = {}, content = {}, locale = 'en') {
   const { brideName, groomName, coupleNames } = getCoupleNames(settings, content, locale);
 
   return {
-    wedding_date: getWeddingDate(settings, content),
+    wedding_date: getChosenDate(settings, content),
     bride_name: brideName,
     groom_name: groomName,
     couple_names: coupleNames,
@@ -164,10 +156,10 @@ export function getWeddingInfo(settings = {}, content = {}, locale = 'en') {
  *
  * @param {object} info   - wedding info (getWeddingInfo result or weddingSettings)
  * @param {object} options - optional { title, details } overrides
- * @returns {string|null}  the Google Calendar URL, or null if the date is invalid
+ * @returns {string|null}  the Google Calendar URL, or null without a (valid) date
  */
 export function getCalendarUrl(info = {}, options = {}) {
-  const dateRaw = (info.wedding_date || DEFAULT_DATE).split('T')[0];
+  const dateRaw = (info.wedding_date || '').split('T')[0];
   const [y, m, d] = dateRaw.split('-');
   if (!/^\d{4}$/.test(y) || !/^\d{2}$/.test(m) || !/^\d{2}$/.test(d)) return null;
   const dateStr = `${y}${m}${d}`;

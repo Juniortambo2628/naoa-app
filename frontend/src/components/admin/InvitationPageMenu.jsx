@@ -42,19 +42,18 @@ export default function InvitationPageMenu({
       <div className="relative">
         <Button
           onClick={() => setOpen((v) => !v)}
-          aria-haspopup="menu"
           aria-expanded={open}
           title="Pages — switch, reorder, rename"
         >
           <span className="max-w-[7.5rem] truncate">{pageLabel(pages[currentPage], currentPage)}</span>
           <span className="text-[11px] font-bold text-tone-400">{currentPage + 1}/{total}</span>
-          <ChevronDown className={`transition-transform ${open ? 'rotate-180' : ''}`} />
+          <ChevronDown className={`transition-transform ${open ? '' : 'rotate-180'}`} />
         </Button>
 
         <AnimatePresence>
           {open && (
             <motion.div
-              role="menu"
+              role="group"
               aria-label="Pages"
               initial={{ opacity: 0, y: 8, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -100,8 +99,7 @@ export default function InvitationPageMenu({
                       ) : (
                         <button
                           type="button"
-                          role="menuitemradio"
-                          aria-checked={active}
+                          aria-current={active ? 'page' : undefined}
                           onClick={() => { onGoTo(index); close(); }}
                           onDoubleClick={() => startRename(page, index)}
                           className="flex-1 min-w-0 flex items-center gap-2 px-1.5 py-1 text-left text-sm"

@@ -145,13 +145,13 @@ export default function SongRequests() {
               className="text-5xl md:text-6xl mb-4"
               style={{ fontFamily: "'Great Vibes', cursive", color: '#A67B5B' }}
             >
-              {takesRequests ? t('songs.title') : playlistTitle}
+              {takesRequests ? getContent('songs_page', 'title', i18n.language) || t('songs.title') : playlistTitle}
             </h1>
             <p 
               className="text-lg"
               style={{ color: '#6B5D52', fontFamily: "'Cormorant Garamond', serif" }}
             >
-              {takesRequests ? t('songs.subtitle') : playlistText || t('songs.playlist_text')}
+              {takesRequests ? getContent('songs_page', 'description', i18n.language) || t('songs.subtitle') : playlistText || t('songs.playlist_text')}
             </p>
           </motion.div>
 

@@ -177,6 +177,7 @@ export default function PublicGuestMap({ venueCoords = [-1.2921, 36.8219] }) {
               key={guest.id}
               position={[guest.location_lat, guest.location_lng]}
               icon={createIcon(guest.group)}
+              title={guest.name || 'A guest'}
             >
               <Popup>
                 <div className="text-center p-1">

@@ -115,6 +115,14 @@ class WeddingInfo
                 ?: ($default ?? CurrentWedding::get()?->event_date?->toDateString() ?? ''));
     }
 
+    /** "June 12th, 2027" for emails, or that it's to be confirmed: an empty date parses as today. */
+    public static function weddingDateText(): string
+    {
+        $date = self::weddingDate();
+
+        return $date === '' ? 'Date to be confirmed' : \Carbon\Carbon::parse($date)->format('F jS, Y');
+    }
+
     public static function venueName(string $default = ''): string
     {
         return Setting::getValue('venue_name')

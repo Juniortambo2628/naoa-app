@@ -32,6 +32,14 @@ On Song Requests, "Our playlist" (`AdminSongRequests.jsx`, `PlaylistController`,
 
 On the day, the couple, their team or the DJ notes songs as they play, in the Song log on Song Requests (`hooks/useSongLog.jsx`, `PlayedSongController`, `App\Models\PlayedSong`): "Playing now" on a playlist song, marking a guest's request as played, or "Note a song" for any other, with the time if it was missed (Kenyan, in the last 24 hours). The same song noted twice within five minutes is one play. The log and the guest's request agree: noting one marks the other, taking it off undoes it. Guests see it on their invitation (`components/SongLookup.jsx`), the latest first, once the page section `played_songs` is on ("Show to guests", or Modules). It loads when they press the button, not on a timer, so a full venue on one network doesn't use up the shared limit. Guests get titles, artists and times only, never who asked. Requests marked played before this aren't in the log. Tests: `PlayedSongTest`, `SongLookup.test.jsx`, `AdminSongRequests.test.jsx`.
 
+## Small faults (28 December 2026): fixed
+
+- [x] No made-up wedding date: until a couple chooses one, the guest site, invitation, designer and emails say it's to be confirmed, with no calendar links (`getChosenDate`, `WeddingInfo::weddingDateText`). The pages used to show a placeholder and the emails the day they were sent. The invitation's map waits for the venue's place too
+- [x] The invitation email's "respond by" is never a day that has gone
+- [x] The Song Requests page uses the title and words set in the Content Manager
+- [x] Darker headings on invitations, names for map markers, buttons whose spoken name matches what they show, the designer's menus' arrows and Pages list
+- Tests: `NoMadeUpWeddingDateTest`, `DigitalInvitation.test.jsx`, `weddingInfo.test.js`
+
 ## RSVP reminders (by email: on; on WhatsApp: built, switched off)
 
 A guest who hasn't answered can ask, under the RSVP form, for one reminder: they give their own email address (or, once WhatsApp is switched on, their number) and tick yes (`components/RsvpReminder.jsx`, `App\Support\RsvpReminder`). `rsvps:remind` (10:00 Kenyan time) sends it a week before the date to reply by (a month before the wedding), or two days after they asked if that is later; an email that fails is tried again the next day. The email and phone the couple typed are never used. What the guest gave is kept encrypted, given to nobody, and deleted once used, answered or no longer needed. The couple sees only that a guest asked. Turning WhatsApp on: [whatsapp.md](whatsapp.md). Kevin wants no paid services for now (26 December 2026), so it stays off. Tests: `RsvpReminderTest`, `RsvpReminder.test.jsx`.

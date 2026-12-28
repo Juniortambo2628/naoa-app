@@ -174,7 +174,7 @@ export default function Programme() {
               className="text-lg"
               style={{ color: '#6B5D52', fontFamily: "'Cormorant Garamond', serif" }}
             >
-              {getWeddingDateText(content, i18n.language, settings)}
+              {getWeddingDateText(content, i18n.language, settings) || t('rsvp.events.date_tbc')}
             </p>
           </motion.div>
 

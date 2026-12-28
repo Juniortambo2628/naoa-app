@@ -124,7 +124,7 @@ export default function EventInvitation({ code, eventId, fallback }) {
             <div className="inline-flex items-center gap-2 px-3 py-1 bg-palette-forest/10 text-palette-forest rounded-full text-xs font-bold uppercase tracking-wider">
               <CheckCircle2 className="w-3.5 h-3.5" /> {event.name}
             </div>
-            <h1 className="text-4xl md:text-5xl font-serif text-stone-800 leading-tight">
+            <h1 className="text-4xl md:text-5xl font-serif text-stone-800! leading-tight">
               Hi {guest.name}, <br /><span className="text-palette-cinnamon">You’re invited</span>
             </h1>
             {event.description && <p className="text-lg text-stone-500 leading-relaxed">{event.description}</p>}
@@ -133,7 +133,7 @@ export default function EventInvitation({ code, eventId, fallback }) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="bg-white p-6 rounded-2xl border border-palette-light-brown/40 shadow-sm">
               <Calendar className="w-5 h-5 text-palette-forest mb-3" aria-hidden="true" />
-              <h2 className="font-bold text-palette-olive! mb-1 italic">When</h2>
+              <h2 className="font-bold text-palette-forest! mb-1 italic">When</h2>
               <p className="text-sm text-stone-500">
                 {event.event_date ? formatEventDate(event.event_date) : t('rsvp.events.date_tbc')}
                 {event.event_time && ` · ${event.event_time}`}
@@ -141,7 +141,7 @@ export default function EventInvitation({ code, eventId, fallback }) {
             </div>
             <div className="bg-white p-6 rounded-2xl border border-palette-light-brown/40 shadow-sm">
               <MapPin className="w-5 h-5 text-palette-forest mb-3" aria-hidden="true" />
-              <h2 className="font-bold text-palette-olive! mb-1 italic">Where</h2>
+              <h2 className="font-bold text-palette-forest! mb-1 italic">Where</h2>
               <p className="text-sm text-stone-500">{where || 'To be confirmed'}</p>
             </div>
           </div>

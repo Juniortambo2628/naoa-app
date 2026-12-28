@@ -208,7 +208,7 @@ export default function AdminTestLab() {
     try {
       const res = await settingService.getAll();
       setSettingsResult(res.data);
-      addLog(`Settings loaded: lat=${res.data?.venue_lat}, lng=${res.data?.venue_lng}`, 'success');
+      addLog(res.data?.venue_lat && res.data?.venue_lng ? `Settings loaded: ${res.data.venue_lat}, ${res.data.venue_lng}` : 'Settings loaded. The venue isn’t on the map yet.', 'success');
     } catch (err) {
       addLog(`Settings failed: ${err.response?.data?.message || err.message}`, 'error');
     }

@@ -1,4 +1,4 @@
-import { getCalendarUrl, getChosenDate, getWeddingDate } from './weddingInfo';
+import { getCalendarUrl, getChosenDate, getWeddingDateText, getWeddingInfo } from './weddingInfo';
 
 describe('getCalendarUrl', () => {
   it('builds a Google Calendar TEMPLATE url from the shared config', () => {
@@ -41,8 +41,10 @@ describe('getChosenDate', () => {
     expect(getChosenDate({}, { countdown: { content: { wedding_date: '2027-01-02' } } })).toBe('2027-01-02');
   });
 
-  it('is empty until they choose one, while previews still have a date to show', () => {
+  it('is empty until they choose one: guests are never shown a made-up date', () => {
     expect(getChosenDate({ wedding_date: '' }, {})).toBe('');
-    expect(getWeddingDate({ wedding_date: '' }, {})).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(getWeddingInfo({ wedding_date: '' }, {}).wedding_date).toBe('');
+    expect(getWeddingDateText({}, 'en', { wedding_date: '' })).toBe('');
+    expect(getCalendarUrl({ wedding_date: '' })).toBeNull();
   });
 });
