@@ -119,7 +119,7 @@ function PlusOnes({ rows, guestId, allGuests, onChange }) {
     .slice(0, 5));
 
   return (
-    <div className="space-y-3 border-t border-line pt-4">
+    <div className="space-y-3 pt-4">
       <p className="flex items-center gap-2 text-sm font-medium text-body"><UserPlus className="h-4 w-4 text-accent" aria-hidden="true" />Plus-one details</p>
       {rows.map((row, i) => {
         const list = active === i ? suggestions(row.name) : [];

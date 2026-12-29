@@ -63,7 +63,7 @@ export default function WhatsAppChecklistModal({ isOpen, onClose, guests, onDown
       title="WhatsApp checklist"
       description="Open each chat (message and RSVP link are pre-filled), attach the guest's PDF, send, then tick it off."
     >
-      <div className="sticky -top-6 z-10 -mx-5 -mt-6 border-b border-line bg-surface px-5 py-4 sm:-mx-8 sm:px-8 flex flex-wrap items-center justify-between gap-3">
+      <div className="sticky -top-6 z-10 -mx-5 -mt-6 bg-surface px-5 py-4 sm:-mx-8 sm:px-8 flex flex-wrap items-center justify-between gap-3">
         <div className="flex-1 min-w-[160px]">
           <p className="text-sm font-medium text-tone-700">{sentCount} of {withPhone.length} sent</p>
           <div className="mt-1 h-2 bg-tone-200 rounded-full overflow-hidden">

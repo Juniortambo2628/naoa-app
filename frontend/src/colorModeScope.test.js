@@ -51,3 +51,13 @@ describe('mock-ups stay light in dark mode (.stay-light)', () => {
     for (const name of Object.keys(dark)) expect([name, stay[name]]).toEqual([name, light[name]])
   })
 })
+
+describe('dialogs are white in both looks (kit 0.56)', () => {
+  it('has the light value of every colour the dark dashboard changes', () => {
+    const css = readFileSync(resolve(__dirname, 'index.css'), 'utf8')
+    const names = (block) => [...block.matchAll(/(--(?:color|okjt)-[\w-]+):/g)].map((m) => m[1])
+    const dark = names(css.match(/\n\.admin-theme\[data-theme="dark"\] \{([^}]*)\}/)[1])
+    const dialog = names(css.match(/\n\.admin-theme\[data-theme="dark"\] \.okjt-dialog \{([^}]*)\}/)[1])
+    expect(dark.filter((name) => !dialog.includes(name) && name !== '--okjt-dialog-backdrop')).toEqual([])
+  })
+})

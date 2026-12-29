@@ -45,6 +45,10 @@ Arranged as Mkreativity's, in Naoa's own colours (Kevin, 23 December 2026).
 * What you can do is on the floating bar, never in a row or the card: pick a row
   (`usePicks`) and the bar shows its actions. One filled button per bar.
   Details, forms and choices are dialogs (`ChoiceDialog` for "pick one of these").
+* Dialogs are white with dark words in light and dark alike (Kevin, 29 December
+  2026; the kit's look), with no lines between header, body, columns and buttons.
+  A colour dark mode changes in `index.css` gets its light value back on
+  `.okjt-dialog` there (`colorModeScope.test.js`).
 * No capitals, no shadows on cards, no tables that scroll sideways.
 * Light by default, and dark for anyone who switches (`ModeToggle`; one choice
   with the marketing pages, kept on the device). A device set to dark doesn't

@@ -46,6 +46,11 @@ On the day, the couple, their team or the DJ notes songs as they play, in the So
 - Left as they are: the wedding date on the couple's own site and invitation, in the guest's language (`utils/weddingInfo.js`), and times of day on guest pages
 - [x] `okjt-seo` (the kit's) in place of `scripts/write-seo.mjs`; the `fit` variant from `@okjt/dashboard/fit.css`
 
+## White dialogs in both looks (kit 0.56, 29 December 2026)
+
+- [x] Every dialog, the search window and version history are white with dark words in light and dark, with no lines between header, body, columns and buttons. The dark dashboard's own colours get their light values back inside a dialog (`index.css`; `colorModeScope.test.js`)
+- [x] The cookie notice can be read on dark pages (its words were pale on its white card)
+
 ## RSVP reminders (by email: on; on WhatsApp: built, switched off)
 
 A guest who hasn't answered can ask, under the RSVP form, for one reminder: they give their own email address (or, once WhatsApp is switched on, their number) and tick yes (`components/RsvpReminder.jsx`, `App\Support\RsvpReminder`). `rsvps:remind` (10:00 Kenyan time) sends it a week before the date to reply by (a month before the wedding), or two days after they asked if that is later; an email that fails is tried again the next day. The email and phone the couple typed are never used. What the guest gave is kept encrypted, given to nobody, and deleted once used, answered or no longer needed. The couple sees only that a guest asked. Turning WhatsApp on: [whatsapp.md](whatsapp.md). Kevin wants no paid services for now (26 December 2026), so it stays off. Tests: `RsvpReminderTest`, `RsvpReminder.test.jsx`.
