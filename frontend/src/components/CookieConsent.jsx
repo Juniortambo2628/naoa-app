@@ -34,7 +34,8 @@ export default function CookieConsent() {
                     exit={{ y: 100, opacity: 0 }}
                     className="fixed bottom-6 left-6 right-6 md:left-auto md:right-6 md:w-[400px] z-[100]"
                 >
-                    <div className="bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl border border-[#D4A59A]/30 p-6 overflow-hidden relative">
+                    {/* A white card in both looks, so its words use the dialogs' colours. */}
+                    <div className="okjt-dialog bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl border border-[#D4A59A]/30 p-6 overflow-hidden relative">
                         {/* Background Decoration */}
                         <div className="absolute top-0 right-0 p-8 opacity-[0.03] pointer-events-none">
                             <Cookie size={120} className="rotate-12" />
