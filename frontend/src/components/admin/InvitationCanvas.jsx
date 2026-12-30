@@ -3,6 +3,8 @@ import Moveable from 'react-moveable';
 import { Lock } from 'lucide-react';
 import { getAssetUrl } from '../../services/api';
 import { getMapUrl, getCalendarUrl } from '../../utils/weddingInfo';
+import { initialsOf, initialsSize } from '../../utils/invitationLooks';
+import InvitationArt from './designer/InvitationArt';
 
 export default function InvitationCanvas({ 
   design, 
@@ -14,7 +16,7 @@ export default function InvitationCanvas({
   mode = 'edit', 
   guest = null, 
   showGrid = false, 
-  _snapToGrid = false,
+  snapToGrid = true,
   isExport = false,
   weddingSettings = null,
   onItemContextMenu,
@@ -82,6 +84,38 @@ export default function InvitationCanvas({
   const currentLangCode = design.editorLang || 'en';
   const content = design.content?.[currentLangCode] || {};
   
+  // The wedding date, written out in the guest's words; UTC so the day never shifts.
+  const writtenDate = () => {
+      const date = (weddingSettings?.wedding_date || '').split('T')[0];
+      return date ? new Date(date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : 'Date to be confirmed';
+  };
+
+  // Date, place and RSVP code as the templates set them: in the card's own
+  // type and colour, without the small labels around them.
+  const renderPlainDetail = (item) => {
+      const align = item.textAlign || 'center';
+      const ink = item.textColor || '#292524';
+      const big = { fontFamily: fonts.serif, fontSize: `${item.fontSize || 18}px`, lineHeight: 1.15, color: ink };
+      const small = { fontFamily: fonts.sans, fontSize: '10.5px', lineHeight: 1.35, letterSpacing: '0.04em', color: ink, opacity: 0.8 };
+      const [url, lines] = item.type === 'calendar_link'
+          ? [getCalendarUrl(weddingSettings || {}, { title: content.title || undefined }), [[big, 'serif-font', writtenDate()]]]
+          : item.type === 'venue_location'
+          ? [getMapUrl(weddingSettings || {}), [[big, 'serif-font', weddingSettings?.venue_name || 'Our Venue'], [small, 'sans-font', weddingSettings?.venue_address]]]
+          : [null, [[small, 'sans-font', 'RSVP Code'], [{ ...big, fontFamily: fonts.sans, letterSpacing: '0.12em' }, 'sans-font', guest?.unique_code || 'LOVE2026']]];
+      const Box = mode === 'view' && url ? 'a' : 'div';
+      return (
+          <Box
+              {...(Box === 'a' ? { href: url, target: '_blank', rel: 'noopener noreferrer' } : {})}
+              className="w-full h-full flex flex-col justify-center overflow-hidden no-underline"
+              style={{ textAlign: align, color: ink, textDecoration: 'none' }}
+          >
+              {lines.filter(([, , words]) => words).map(([style, font, words]) => (
+                  <span key={words} className={font} style={{ ...style, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '100%' }}>{words}</span>
+              ))}
+          </Box>
+      );
+  };
+
   const renderItemContent = (item) => {
       if (item.type === 'image') {
         return (
@@ -93,6 +127,20 @@ export default function InvitationCanvas({
               onError={(e) => { e.target.src = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"; }}
           />
         );
+      } else if (item.type === 'art') {
+          return <InvitationArt item={item} accentColor={design.accentColor} />;
+      } else if (item.type === 'monogram') {
+          const initials = initialsOf(content.title);
+          return (
+              <div
+                  className="serif-font w-full h-full flex items-center justify-center"
+                  style={{ fontFamily: fonts.serif, fontSize: `${initialsSize(initials, item)}px`, lineHeight: 1, whiteSpace: 'nowrap', color: item.color || design.accentColor }}
+              >
+                  {initials}
+              </div>
+          );
+      } else if (item.look === 'plain') {
+          return renderPlainDetail(item);
       } else if (item.type === 'rsvp_code') {
           return (
               <div 
@@ -182,8 +230,9 @@ export default function InvitationCanvas({
                       fontSize: `${item.fontSize || 16}px`,
                       letterSpacing: `${item.letterSpacing || 0}px`,
                       color: item.color || (item.textKey === 'title' ? design.accentColor : '#4b5563'),
-                      lineHeight: 1.1,
+                      lineHeight: item.lineHeight || 1.1,
                       wordBreak: 'break-word',
+                      textWrap: item.slot ? 'balance' : undefined, // a template's words break evenly
                       width: '100%',
                       height: '100%',
                       textAlign: item.textAlign || 'center',
@@ -376,7 +425,7 @@ export default function InvitationCanvas({
                     draggable={true}
                     resizable={targets.length === 1}
                     rotatable={targets.length === 1}
-                    snappable={true}
+                    snappable={snapToGrid !== false}
                     bounds={{ left: 0, top: 0, right: CANVAS_WIDTH, bottom: CANVAS_HEIGHT }}
                     snapDirections={{ top: true, left: true, bottom: true, right: true, center: true, middle: true }}
                     elementGuidelines={guidelines}
