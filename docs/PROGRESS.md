@@ -72,4 +72,6 @@ A guest who hasn't answered can ask, under the RSVP form, for one reminder: they
 ## The kit's new looks (kit 0.67, 30 December 2026)
 
 - [x] On by default, as Kevin asked: the dashboard's and the budget's figures are cards with charts (`weeklyTotals` in `utils/guests.js`), one of them in the opposite colours; the big day is an art card; budgets are the kit's `Meter`; choices slide; cards have the soft shadow
+- [x] Cards show one part at a time (`tabs` on `Page` and its sections), the budget's figures sit above its card, and the side panel is in the opposite colours with a drawing on it and on dialogs (`panel-look.css`, `useContrastPanel`)
 - [ ] With kit 0.69, which has these on by itself: delete `cards: 'soft'`, `sliding`, `countUp`, `drift` and the `.okjt-panel` rule in `index.css`
+- [ ] With kit 0.70, which has the panel's colours and the drawings: delete `useContrastPanel` and the drawings in `panel-look.css`; keep the `.okjt-contrast` colours
