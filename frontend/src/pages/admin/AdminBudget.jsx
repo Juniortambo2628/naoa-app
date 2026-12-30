@@ -7,7 +7,7 @@ import {
 import { useBudget } from '../../hooks/useApiHooks';
 import { useAddressView } from '../../hooks/useAddressSearch';
 import { budgetService, documentService } from '../../services/api';
-import { Button } from '@okjt/ui';
+import { Button, Meter } from '@okjt/ui';
 import { AdminPageHero, AdminSummaryCards, AdminModal, EmptyState, QueryError, AdminInput, AdminSelect, AdminTextarea, StkPrompt, useAdminAction, useRowSelection, useSearch } from '@okjt/dashboard';
 import { useQueryClient } from '@tanstack/react-query';
 import { BUDGET_CATEGORIES, PAYMENT_METHODS, categoryLabel, formatMoney, monthLabel } from '../../config/budget';
@@ -113,14 +113,14 @@ export default function AdminBudget() {
   const { totals } = summary;
   const money = (n) => formatMoney(n, currency);
 
+  const paidSoFar = summary.monthly.map((m) => m.cumulative);
   const cards = [
-    { label: 'Total budget', value: totals.budget === null ? 'Not set' : money(totals.budget), icon: Target, color: '#4A3F35', hint: 'Click to change', onClick: () => setSettingTotal(true) },
-    { label: 'Planned', value: money(totals.committed), icon: Wallet, color: '#A67B5B', hint: `${items.length} budget lines` },
-    { label: 'Paid', value: money(totals.paid), icon: CheckCircle2, color: '#8B9A7D', hint: totals.committed ? `${Math.round((totals.paid / totals.committed) * 100)}% of planned` : '' },
-    { label: 'Still to pay', value: money(totals.balance), icon: CalendarClock, color: '#D4A59A', hint: summary.overdue.length ? `${summary.overdue.length} overdue` : 'Nothing overdue' },
+    { label: 'Paid', value: totals.paid, format: money, hint: totals.committed ? `${Math.round((totals.paid / totals.committed) * 100)}% of ${money(totals.committed)} planned` : `${items.length} budget lines`, chart: paidSoFar.length > 1 ? { values: paidSoFar, labels: summary.monthly.map((m) => monthLabel(m.month)) } : undefined, contrast: true },
+    { label: 'Still to pay', value: totals.balance, format: money, hint: summary.overdue.length ? `${summary.overdue.length} overdue` : 'Nothing overdue', chart: paidSoFar.length > 1 ? { values: paidSoFar.map((paid) => Math.max(0, totals.committed - paid)), labels: summary.monthly.map((m) => monthLabel(m.month)), label: 'Still to pay after each month' } : undefined },
     totals.remaining !== null && totals.remaining < 0
-      ? { label: 'Over budget by', value: money(-totals.remaining), icon: AlertTriangle, color: '#DC2626', hint: 'Plans exceed the total' }
-      : { label: 'Left in budget', value: totals.remaining === null ? '—' : money(totals.remaining), icon: Target, color: '#7C8B6A', hint: 'Not yet planned' },
+      ? { label: 'Over budget by', value: -totals.remaining, format: money, hint: 'Plans exceed the total' }
+      : { label: 'Left in budget', value: totals.remaining === null ? '—' : totals.remaining, format: money, hint: 'Not yet planned' },
+    { label: 'Total budget', value: totals.budget === null ? 'Not set' : totals.budget, format: money, hint: 'Click to change', onClick: () => setSettingTotal(true) },
   ];
 
   return (
@@ -139,7 +139,8 @@ export default function AdminBudget() {
           breadcrumb="Budget"
         />
       )}
-      summary={<AdminSummaryCards cards={cards} columns={5} />}
+      compact={false}
+      summary={<AdminSummaryCards variant="plain" countUp cards={cards} columns={4} />}
       panel={{ id: 'budget', title: 'Budget', icon: Wallet, items: VIEWS, activeId: view, onChange: setView }}
     >
       <BudgetAlerts conflicts={conflicts} credits={credits} items={items} money={money} />
@@ -176,22 +177,21 @@ export default function AdminBudget() {
 /** What to know now, and paid against planned against the budget. */
 function Overview({ summary, money, onAdd, empty }) {
   const { totals } = summary;
-  const scale = Math.max(totals.budget || 0, totals.committed, 1);
 
   return (
     <>
       {!empty && (
         <Block title="Where You Stand">
-          <div className="h-3 overflow-hidden rounded-full bg-tone-200" role="img" aria-label={`Paid ${money(totals.paid)} of ${money(totals.committed)} planned${totals.budget !== null ? `, budget ${money(totals.budget)}` : ''}`}>
-            <div className="relative h-full rounded-full bg-accent-soft" style={{ width: `${Math.min(100, (totals.committed / scale) * 100)}%` }}>
-              <div className="absolute inset-y-0 left-0 rounded-full bg-positive" style={{ width: `${totals.committed ? Math.min(100, (totals.paid / totals.committed) * 100) : 0}%` }} />
-            </div>
-          </div>
-          <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm text-tone-600">
-            <span><span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full bg-positive" />Paid {money(totals.paid)}</span>
-            <span><span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full bg-accent-soft" />Planned {money(totals.committed)}</span>
-            {totals.budget !== null && <span><span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full bg-tone-200" />Budget {money(totals.budget)}</span>}
-          </div>
+          <Meter
+            label="Budget"
+            total={totals.budget ?? undefined}
+            rest={totals.budget !== null ? 'Left' : undefined}
+            format={money}
+            parts={[
+              { label: 'Paid', value: totals.paid, tone: 'ok' },
+              { label: 'Still to pay', value: Math.max(0, totals.committed - totals.paid), tone: 'wait' },
+            ]}
+          />
         </Block>
       )}
       <Block title="Insights">

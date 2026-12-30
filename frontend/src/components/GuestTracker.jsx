@@ -156,6 +156,7 @@ export default function GuestTracker({ embedded = false, _guestCode }) {
 
         {/* View toggle */}
         <SegmentedControl
+          sliding
           aria-label="View mode"
           size="sm"
           options={VIEW_MODES}

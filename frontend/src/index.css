@@ -779,6 +779,12 @@ textarea:focus-visible,
   --color-purple-50: rgb(170 140 210 / 0.12); --color-purple-100: rgb(170 140 210 / 0.2); --color-purple-600: #c3abe6; --color-purple-700: #cfbbec; --color-purple-800: #dccdf2;
 }
 
+/* The theme's soft card shadow, and a chosen card's ring, on the glass: the
+   kit's glass.css took both away. Goes with the kit release that keeps them. */
+.admin-theme .okjt-panel[class~="bg-surface"] {
+  box-shadow: var(--tw-ring-shadow, 0 0 #0000), var(--okjt-card-shadow, 0 0 #0000);
+}
+
 /* Dialogs are white with dark words in both looks (kit 0.56). The theme turns
    its own colours light on .okjt-dialog; these are the ones changed above. */
 .admin-theme[data-theme="dark"] .okjt-dialog {

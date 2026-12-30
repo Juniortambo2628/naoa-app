@@ -158,8 +158,8 @@ export default function EventInvitation({ code, eventId, fallback }) {
               {t(`rsvp.events.status_${status}`)}
             </p>
             <SegmentedControl
+              sliding
               fullWidth
-              className="gap-3"
               aria-label={event.name}
               options={[
                 { value: 'yes', label: t('rsvp.events.event_yes'), disabled: saving },

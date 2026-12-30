@@ -247,6 +247,7 @@ export default function InvitationSidebar({
               <div className="space-y-6 animate-in fade-in slide-in-from-left-4">
                 {/* Language Selector */}
                 <SegmentedControl
+                  sliding
                   aria-label="Editing language"
                   size="sm"
                   fullWidth
@@ -267,6 +268,7 @@ export default function InvitationSidebar({
                         <div className="flex items-center justify-between">
                           <span className="text-xs text-tone-500 font-sans">Horizontal</span>
                           <SegmentedControl
+                            sliding
                             aria-label="Horizontal alignment"
                             size="sm"
                             options={H_ALIGN_OPTIONS}
@@ -279,6 +281,7 @@ export default function InvitationSidebar({
                         <div className="flex items-center justify-between">
                           <span className="text-xs text-tone-500 font-sans">Vertical</span>
                           <SegmentedControl
+                            sliding
                             aria-label="Vertical alignment"
                             size="sm"
                             options={V_ALIGN_OPTIONS}

@@ -204,10 +204,11 @@ export default function GalleryManager() {
               <p className="text-sm text-tone-500">Which part of the photo stays in view where the website crops it.</p>
               <img src={getAssetUrl(editingItem.image_url)} alt="" className="h-48 w-full rounded-lg object-cover" style={{ objectPosition: editingItem.object_position || 'center' }} />
               <SegmentedControl
+                sliding
                 aria-label="Photo position"
                 size="sm"
                 fullWidth
-                className="gap-2"
+               
                 options={POSITION_OPTIONS}
                 value={editingItem.object_position || 'center'}
                 onChange={(pos) => setEditingItem({ ...editingItem, object_position: pos })}

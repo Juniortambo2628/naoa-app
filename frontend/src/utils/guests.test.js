@@ -1,6 +1,6 @@
 import {
   filtersFromParams, filtersToParams, matchesGuestFilters, matchesGuestSearch, guestStats, guestTodos,
-  sortGuests, nextSort, isStale, DEFAULT_GUEST_FILTERS,
+  sortGuests, nextSort, isStale, DEFAULT_GUEST_FILTERS, weeklyGains, weeklyTotals,
 } from './guests'
 
 const old = new Date(Date.now() - 20 * 24 * 3600 * 1000).toISOString()
@@ -60,5 +60,19 @@ describe('sorting', () => {
     expect(sortGuests(guests, { key: 'status', dir: 'asc' }).map((g) => g.rsvp_status)).toEqual(['confirmed', 'pending', 'declined'])
     expect(nextSort({ key: 'name', dir: 'asc' }, 'name')).toEqual({ key: 'name', dir: 'desc' })
     expect(nextSort({ key: 'name', dir: 'asc' }, 'latest')).toEqual({ key: 'latest', dir: 'desc' })
+  })
+})
+
+describe('weekly totals for the charts', () => {
+  const now = new Date('2026-12-30T12:00:00Z').getTime()
+  const guests = ['2026-12-01', '2026-12-20', '2026-12-29', null].map((created_at) => ({ created_at }))
+
+  it('counts what there was at the end of each week, oldest first; no date counts from the start', () => {
+    expect(weeklyTotals(guests, (g) => g.created_at, { weeks: 4, now })).toEqual([2, 2, 3, 4])
+    expect(weeklyTotals([], (g) => g.created_at, { weeks: 3, now })).toEqual([0, 0, 0])
+  })
+
+  it('says what each week added', () => {
+    expect(weeklyGains([2, 2, 3, 4])).toEqual([0, 1, 1])
   })
 })
