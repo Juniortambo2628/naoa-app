@@ -48,7 +48,6 @@ export function EventAnswerList({ events, value, onChange, code }) {
               </div>
             )}
             <SegmentedControl
-              sliding
               className="mt-3"
               fullWidth
               aria-label={event.name}

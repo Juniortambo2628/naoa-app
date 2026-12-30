@@ -152,7 +152,7 @@ export default function AdminBudget() {
           breadcrumb="Budget"
         />
       )}
-      figures={<AdminSummaryCards variant="plain" countUp cards={cards} columns={4} />}
+      figures={<AdminSummaryCards variant="plain" cards={cards} columns={4} />}
       card={{ tabs }}
       panel={{ id: 'budget', title: 'Budget', icon: Wallet, namesOnly: true, items: VIEWS, activeId: view, onChange: setView }}
     >

@@ -31,7 +31,6 @@ export default function Page({ title, card = {}, panel, selection, sections, fig
     return {
       actions: tabs.length > 1 && (
         <SegmentedControl
-          sliding
           size="sm"
           aria-label={name}
           options={tabs.map((t) => ({ value: t.id, label: labelCase(t.label) }))}

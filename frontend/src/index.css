@@ -6,7 +6,6 @@
 @import "@okjt/dashboard/glass.css";
 /* "fit": screens tall enough for the fixed-height admin pages, where only the list rows scroll. */
 @import "@okjt/dashboard/fit.css";
-@import "./panel-look.css";
 /* The kit's components ship their class names in dist/: let Tailwind see them. */
 @source "../node_modules/@okjt/site/dist";
 @source "../node_modules/@okjt/ui/dist";
@@ -781,12 +780,6 @@ textarea:focus-visible,
   --color-purple-50: rgb(170 140 210 / 0.12); --color-purple-100: rgb(170 140 210 / 0.2); --color-purple-600: #c3abe6; --color-purple-700: #cfbbec; --color-purple-800: #dccdf2;
 }
 
-/* The theme's soft card shadow, and a chosen card's ring, on the glass: the
-   kit's glass.css took both away. Goes with the kit release that keeps them. */
-.admin-theme .okjt-panel[class~="bg-surface"] {
-  box-shadow: var(--tw-ring-shadow, 0 0 #0000), var(--okjt-card-shadow, 0 0 #0000);
-}
-
 /* A short laptop window: lower charts on the figure cards, without their dates,
    so the card under them keeps its room. Kit candidate. */
 @media (min-width: 64rem) and (max-height: 48rem) {
@@ -819,6 +812,10 @@ textarea:focus-visible,
   --color-blue-50: oklch(97% 0.014 254.604); --color-blue-600: oklch(54.6% 0.245 262.881);
   --color-purple-50: oklch(97.7% 0.014 308.299); --color-purple-100: oklch(94.6% 0.033 307.174); --color-purple-600: oklch(55.8% 0.288 302.321); --color-purple-700: oklch(49.6% 0.265 301.924); --color-purple-800: oklch(43.8% 0.218 303.724);
 }
+
+/* The side panel is solid, whatever the theme's glass: see-through would mix
+   with the page and lose the contrast. Kit candidate. */
+:root:root.admin-theme .okjt-contrast { --okjt-glass: var(--okjt-glass-solid); }
 
 /* The gift placeholder, quieter on the dark dashboard. */
 .admin-theme[data-theme="dark"] [data-gift-placeholder] { background: rgb(214 166 132 / 0.14); }

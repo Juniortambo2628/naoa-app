@@ -158,7 +158,6 @@ export default function EventInvitation({ code, eventId, fallback }) {
               {t(`rsvp.events.status_${status}`)}
             </p>
             <SegmentedControl
-              sliding
               fullWidth
               aria-label={event.name}
               options={[

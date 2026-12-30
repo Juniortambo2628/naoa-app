@@ -110,7 +110,6 @@ export default function ImportConflictModal({ isOpen, onClose, conflicts, validC
                         <div className="p-4 bg-tone-50 border-t border-tone-200 flex items-center justify-between">
                             <span className="text-xs font-semibold text-tone-500">Resolution:</span>
                             <SegmentedControl
-                                sliding
                                 aria-label={`Resolution for ${conflict.existing.name}`}
                                 size="sm"
                                 options={RESOLUTION_OPTIONS}

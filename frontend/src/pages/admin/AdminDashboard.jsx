@@ -23,7 +23,6 @@ import { getChosenDate, getWeddingInfo } from '../../utils/weddingInfo';
 import { WEDDING_DEFAULTS } from '../../utils/weddingDefaults';
 import { weddingSlug } from '../../utils/wedding';
 import { formatDay } from '@okjt/ui/helpers';
-import useContrastPanel from '../../hooks/useContrastPanel';
 
 // Admin sub-pages are lazy-loaded so each becomes its own chunk, keeping the
 // initial admin bundle small instead of shipping every screen at once.
@@ -187,7 +186,6 @@ function DashboardOverview() {
           label: 'The big day',
           content: (
             <ArtCard
-              drift
               style={BIG_DAY_INKS}
               className="!min-h-[8rem] fit:!min-h-full"
               title={bigDay || 'No date yet'}
@@ -287,7 +285,7 @@ function DashboardOverview() {
         />
       }
     >
-      <AdminSummaryCards variant="plain" countUp cards={statCards} columns={4} />
+      <AdminSummaryCards variant="plain" cards={statCards} columns={4} />
       {isError && <QueryError what="your guest list" error={error} onRetry={refetch} />}
 
     </Page>
@@ -305,7 +303,6 @@ export default function AdminDashboard() {
   const { isAuthenticated, loading, weddings, signedOut } = useAuth();
   // The phone toolbar: the kit's glass bar (Naoa's key, so phones that went solid stay solid).
   useGlassToolbar({ storageKey: 'naoa-toolbar-solid' });
-  useContrastPanel();
   const navigate = useNavigate();
   const slug = weddingSlug();
   const member = weddings.some((w) => w.slug === slug);

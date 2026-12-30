@@ -53,7 +53,7 @@ export default function TextPanel({
     <div className="space-y-7">
       {languages.length > 1 && (
         <SegmentedControl
-          sliding fullWidth size="sm" aria-label="Editing language"
+          fullWidth size="sm" aria-label="Editing language"
           options={languages.map((lang) => ({ value: lang.code, label: lang.label }))}
           value={editorLang}
           onChange={(code) => { setEditorLang(code); updateDesign('editorLang', code); }}
