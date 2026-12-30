@@ -88,6 +88,11 @@ describe('a menu on the designer’s bar', () => {
     )
   }
 
+  it('is named by the words it shows', () => {
+    render(<ToolbarMenu label="Invitation" title="Which Card">{() => null}</ToolbarMenu>)
+    expect(screen.getByRole('button', { name: 'Which Card: Invitation' })).toBeInTheDocument()
+  })
+
   it('opens on its first tool, moves with the arrows, and closes after a choice', () => {
     render(<Bar />)
     fireEvent.click(screen.getByRole('button', { name: 'View' }))

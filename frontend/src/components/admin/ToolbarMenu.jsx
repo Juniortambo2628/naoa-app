@@ -14,6 +14,8 @@ export default function ToolbarMenu({ icon, label, title, compact = false, disab
   const [shift, setShift] = useState(0);
   const ref = useRef(null);
   const menuRef = useRef(null);
+  // What a screen reader hears has to include the words on the button.
+  const name = title.includes(label) ? title : `${title}: ${label}`;
   const close = useCallback(() => setOpen(false), []);
   useDismiss(ref, open, close);
 
@@ -36,7 +38,7 @@ export default function ToolbarMenu({ icon, label, title, compact = false, disab
 
   return (
     <div className="relative" ref={ref}>
-      <Button icon={icon} disabled={disabled} onClick={() => setOpen((v) => !v)} aria-haspopup="menu" aria-expanded={open} aria-label={title} title={title}>
+      <Button icon={icon} disabled={disabled} onClick={() => setOpen((v) => !v)} aria-haspopup="menu" aria-expanded={open} aria-label={name} title={title}>
         <span className={compact ? 'hidden 2xl:inline' : 'hidden sm:inline'}>{label}</span>
         <ChevronDown className={`hidden transition-transform sm:block ${open ? '' : 'rotate-180'}`} aria-hidden="true" />
       </Button>
