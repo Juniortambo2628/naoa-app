@@ -1,14 +1,12 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { settingService, contentService, eventService } from '../../services/api';
 import { useSchedule } from '../../hooks/useApiHooks';
-import EventPicker from '../../components/admin/EventPicker';
 import { getWeddingInfo } from '../../utils/weddingInfo';
 import { WEDDING_DEFAULTS } from '../../utils/weddingDefaults';
 import {
-    Palette, Sliders, Undo2, Redo2,
-    Maximize, Minimize,
-    FileImage, FileText, Grid3x3, Magnet, RectangleHorizontal, RectangleVertical, ZoomIn, ZoomOut,
+    Sliders, Undo2, Redo2, Maximize, Download, Eye, Mail,
+    FileImage, FileText, Grid3x3, Magnet, ZoomIn, ZoomOut,
 } from 'lucide-react';
 import { PortalWhen, ContextMenu, Button, Skeleton, confirmAction, notifyError } from '@okjt/ui';
 import { AdminHeaderStatus, AdminPageHero, AdminPageLayout, AdminFloatingToolbar, EditableFieldset } from '@okjt/dashboard';
@@ -19,6 +17,8 @@ import InvitationSidebar, { DESIGNER_TABS } from '../../components/admin/Invitat
 import InvitationSaveStatus from '../../components/admin/InvitationSaveStatus';
 import InvitationPageMenu from '../../components/admin/InvitationPageMenu';
 import InvitationAddMenu from '../../components/admin/InvitationAddMenu';
+import ToolbarMenu, { MenuHeading, MenuItem } from '../../components/admin/ToolbarMenu';
+import { applyTemplate, recolour, relayout } from '../../utils/invitationLooks';
 import { buildItemMenu, buildPageMenu, buildSelectionMenu } from '../../components/admin/invitationMenus';
 import { canvasSize, nudgeItems, alignItems, distributeItems, layerOrder, pickStyle, applyStyle } from '../../utils/invitationItems';
 import { elementPreset } from '../../components/admin/invitationElements';
@@ -40,6 +40,15 @@ function eventDefaultContent(eventName = 'our celebration') {
     };
 }
 
+/** The template a design starts from until the couple picks another. */
+const FIRST_TEMPLATE = 'garden-arch';
+
+/** A new one-page design, already laid out in the first template. */
+function startingDesign(content, { withCode = true } = {}) {
+    const { page, accentColor } = applyTemplate({ id: 'page_default', content, items: [] }, FIRST_TEMPLATE, { withCode });
+    return { accentColor, orientation: 'portrait', showGrid: false, snapToGrid: true, editorLang: 'en', pages: [page] };
+}
+
 export default function InvitationDesigner() {
   const siteLanguageList = useSiteLanguages();
   const [history, setHistory] = useState([]);
@@ -53,7 +62,7 @@ export default function InvitationDesigner() {
   const [weddingInfo, setWeddingInfo] = useState(null);
   // Viewers can try things on the canvas, but nothing is saved.
   const { canEdit } = useRole();
-  const [activeTab, setActiveTab] = useState('style'); // style, text, layout, items
+  const [activeTab, setActiveTab] = useState('templates'); // see DESIGNER_TABS
   const [designType, setDesignType] = useState('invitation'); // invitation, save_the_date
   // Which event's design (?event=): null is the wedding day, kept in Settings.
   const [searchParams, setSearchParams] = useSearchParams();
@@ -109,49 +118,10 @@ export default function InvitationDesigner() {
       table: { name: 'VVIP Table 1' }
   };
   
-  const [design, setDesign] = useState({
-    // Shared document-level settings
-    accentColor: '#A67B5B',
-    orientation: 'portrait', // portrait or landscape
-    showGrid: true,
-    snapToGrid: true,
-    editorLang: 'en',
-
-    // One entry per page. Each page carries its own content, items & styling.
-    pages: [
-      {
-        id: 'page_default',
-        bgImage: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=80',
-
-        // Multi-language Content (scoped to this page)
-        content: {
-            en: { title: WEDDING_DEFAULTS.coupleNames, message: 'We invite you to celebrate our wedding' },
-            zh: { title: WEDDING_DEFAULTS.coupleNames, message: '我们诚挚地邀请您参加我们的婚礼' },
-            ms: { title: WEDDING_DEFAULTS.coupleNames, message: 'Kami menjemput anda untuk meraikan perkahwinan kami' },
-            luo: { title: WEDDING_DEFAULTS.coupleNames, message: 'Wakwayi mondo ibe kodo e harus' }
-        },
-
-        // Advanced Settings
-        showIllustrations: true,
-        overlayOpacity: 10,
-        showBorder: true,
-        frame: {
-            visible: true,
-            color: '#A67B5B',
-            thickness: 1,
-            padding: 20
-        },
-        showOuterOutline: false,
-
-        // Items Layer (includes Title and Message for 100% position accuracy)
-        items: [
-            { id: 'title_1', type: 'text', textKey: 'title', x: 25, y: 180, width: 450, height: 120, fontStyle: 'cursive', fontSize: 52, zIndex: 50 },
-            { id: 'message_1', type: 'text', textKey: 'message', x: 25, y: 320, width: 450, height: 160, fontStyle: 'serif', fontSize: 17, letterSpacing: 0, zIndex: 25 },
-            { id: 'frame_1', type: 'frame', x: 20, y: 20, width: 460, height: 585, color: '#A67B5B', thickness: 2, zIndex: 10 }
-        ]
-      }
-    ]
-  });
+  // Replaced by the saved design once it loads.
+  const [design, setDesign] = useState(() => startingDesign({
+      en: { title: WEDDING_DEFAULTS.coupleNames, message: 'We invite you to celebrate our wedding' },
+  }));
 
   // Flattened design for the currently-active page (what the canvas & sidebar consume).
   const activePageDesign = getPageDesign(design, currentPage);
@@ -220,23 +190,13 @@ export default function InvitationDesigner() {
                 setHistoryIndex(0);
             } else {
                 // Reset to default for new design type if no saved data
-                const defaultDesign = {
-                    bgImage: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=80',
-                    accentColor: '#A67B5B',
-                    content: eventId ? eventDefaultContent(eventNameRef.current) : {
+                const content = eventId ? eventDefaultContent(eventNameRef.current) : {
                         en: { title: WEDDING_DEFAULTS.coupleNames, message: designType === 'invitation' ? 'We invite you to celebrate our wedding' : 'Save the Date for our Wedding' },
                         zh: { title: WEDDING_DEFAULTS.coupleNames, message: designType === 'invitation' ? '我们诚挚地邀请您参加我们的婚礼' : '请保留我们的婚礼日期' },
                         ms: { title: WEDDING_DEFAULTS.coupleNames, message: designType === 'invitation' ? 'Kami menjemput anda untuk meraikan perkahwinan kami' : 'Simpan tarikh untuk perkahwinan kami' },
                         luo: { title: WEDDING_DEFAULTS.coupleNames, message: designType === 'invitation' ? 'Wakwayi mondo ibe kodo e harus' : 'Wakwayi mondo iwer kodwa e harus' } 
-                    },
-                    items: [
-                        { id: 'title_1', type: 'text', textKey: 'title', x: 25, y: 180, width: 450, height: 120, fontStyle: 'cursive', fontSize: 52, zIndex: 50 },
-                        { id: 'message_1', type: 'text', textKey: 'message', x: 25, y: 320, width: 450, height: 160, fontStyle: 'serif', fontSize: 17, letterSpacing: 0, zIndex: 25 },
-                        { id: 'frame_1', type: 'frame', x: 20, y: 20, width: 460, height: 585, color: '#A67B5B', thickness: 2, zIndex: 10 }
-                    ],
-                    orientation: 'portrait'
-                };
-                const finalDefault = toDocument(defaultDesign);
+                    };
+                const finalDefault = toDocument(startingDesign(content, { withCode: designType === 'invitation' }));
                 setDesign(finalDefault);
                 setCurrentPage(0);
                 setSelectedItemId(null);
@@ -335,12 +295,6 @@ export default function InvitationDesigner() {
       }
   };
 
-  const fonts = {
-      cursive: "'Great Vibes', cursive",
-      serif: "'Cormorant Garamond', serif",
-      sans: "'Lato', sans-serif"
-  };
-
   const addToHistory = (nextState) => {
       if (isUpdatingFromHistory) return;
       setHistory(prev => {
@@ -392,6 +346,21 @@ export default function InvitationDesigner() {
               newState = replaceActivePage(prev, p => ({ ...p, [key]: value }));
           }
 
+          // Turning the card lays every page out again, so nothing falls off its edge.
+          if (key === 'orientation' && value !== prev.orientation) {
+              newState = { ...newState, pages: newState.pages.map(p => relayout(p, value)) };
+          }
+
+          // The frame is an element of the page: switching it on or off adds or removes it.
+          if (key === 'frame') {
+              const has = newState.pages[currentPage].items.some(i => i.type === 'frame');
+              if (value.visible && !has) {
+                  newState = replaceActivePage(newState, p => ({ ...p, items: [...p.items, { id: `frame_${Date.now()}`, type: 'frame', zIndex: 10 }] }));
+              } else if (value.visible === false && has) {
+                  newState = replaceActivePage(newState, p => ({ ...p, items: p.items.filter(i => i.type !== 'frame') }));
+              }
+          }
+
           // Keep the interactive frame element in sync with frame/orientation/accent changes.
           if (key === 'frame' || key === 'accentColor' || key === 'orientation') {
               const page = newState.pages[currentPage];
@@ -422,6 +391,22 @@ export default function InvitationDesigner() {
           return newState;
       });
   };
+
+  // The template and the colours change the page in one step, so one Undo brings it back.
+  const changePage = (change) => {
+      setDesign(prev => {
+          const { page, accentColor } = change(prev.pages[currentPage], prev);
+          const newState = { ...replaceActivePage(prev, () => page), accentColor };
+          addToHistory(newState);
+          return newState;
+      });
+  };
+  const templateOptions = useMemo(() => ({ details: currentPage === 0, withCode: designType === 'invitation' }), [currentPage, designType]);
+  const chooseTemplate = (templateId) => {
+      setSelectedItemId(null);
+      changePage((page, doc) => applyTemplate(page, templateId, { orientation: doc.orientation, ...templateOptions }));
+  };
+  const chooseCombination = (combo) => changePage((page) => ({ page: recolour(page, combo), accentColor: combo.accent }));
 
   const handleDesignUpdate = (type, payload) => {
     if (type === 'update_item') {
@@ -716,19 +701,18 @@ export default function InvitationDesigner() {
   // The wedding's site languages (Settings › Languages), labelled as guests read them.
   const languages = siteLanguageList.map((lang) => ({ code: lang.code, label: lang.native }));
 
-  const presetBackgrounds = [
-    'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=80',
-    'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=800&q=80',
-    'https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=800&q=80'
-  ];
-
   const presetColors = ['#A67B5B', '#8B9A7D', '#D4A59A', '#4A3F35', '#2C3E50', '#E74C3C'];
 
   const canvas = canvasSize(design.orientation);
   const pageItems = activePageDesign.items || [];
-  const selectedItem = pageItems.find(i => i.id === selectedItemId);
   const selectedItems = pageItems.filter(i => selectedIds.includes(i.id));
   const openTab = (tab) => { setActiveTab(tab); setContextMenu(null); };
+  // Picking something on the card opens its tools.
+  const selectOnCard = (id, options) => {
+      handleSelect(id, options);
+      const type = pageItems.find(i => i.id === id)?.type;
+      if (type && activeTab !== 'elements') setActiveTab(type === 'text' ? 'text' : 'elements');
+  };
   const updateItems = (updates) => handleDesignUpdate('update_items', updates);
 
   const ZOOM_STEPS = [0.5, 0.75, 1, 1.25, 1.5, 2];
@@ -788,11 +772,11 @@ export default function InvitationDesigner() {
       : contextItem
       ? buildItemMenu(contextItem, {
           ...menuContext,
-          editProperties: () => openTab(contextItem.type === 'text' || contextItem.type === 'frame' ? 'text' : 'layers'),
+          editProperties: () => openTab(contextItem.type === 'text' ? 'text' : 'elements'),
       })
       : contextMenu.kind === 'page'
       ? buildPageMenu({
-          design: { ...activePageDesign, showGrid: design.showGrid, snapToGrid: design.snapToGrid },
+          design: activePageDesign,
           addElement,
           updateDesign,
           openTab,
@@ -801,7 +785,7 @@ export default function InvitationDesigner() {
       })
       : [];
 
-  const divider = <div className="w-px h-6 bg-tone-200/70 mx-0.5" />;
+  const divider = <div className="w-px h-6 bg-tone-200/70 mx-0.5 max-sm:hidden" />;
 
   return (
     <>
@@ -816,7 +800,6 @@ export default function InvitationDesigner() {
         panel={{
           title: 'Design Tools',
           icon: Sliders,
-          subtitle: 'Right-click any element for quick adjustments.',
           sheetLabel: 'Design tools',
           navVariant: 'grid',
           items: DESIGNER_TABS,
@@ -844,9 +827,13 @@ export default function InvitationDesigner() {
               titleRef={titleRef}
               messageRef={messageRef}
               languages={languages}
-              presetBackgrounds={presetBackgrounds}
               presetColors={presetColors}
-              fonts={fonts}
+              templateOptions={templateOptions}
+              cardInfo={cardInfo}
+              guest={dummyGuest}
+              onApply={chooseTemplate}
+              onCombination={chooseCombination}
+              onItemChange={(id, changes) => handleDesignUpdate('update_item', { id, ...changes })}
             />
             </EditableFieldset>
           ),
@@ -874,8 +861,6 @@ export default function InvitationDesigner() {
                     : 'relative flex-1 min-h-[60vh] lg:min-h-0 rounded-2xl border border-tone-200 bg-contrast/[0.04] p-3'
             }`}
         >
-            <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-5 pointer-events-none" />
-
             {loading ? (
                  <div className="flex-1 flex items-center justify-center p-8 z-10">
                      <Skeleton variant="image" width="400px" height="600px" className="rounded-2xl max-w-full" />
@@ -887,7 +872,7 @@ export default function InvitationDesigner() {
                     design={{ ...activePageDesign, backgroundColor: activePageDesign.backgroundColor || '#f5f5f4' }}
                     onUpdateDesign={(type, payload) => handleDesignUpdate(type, payload)}
                     selectedIds={selectedIds}
-                    onSelect={handleSelect}
+                    onSelect={selectOnCard}
                     zoom={zoom}
                     onFitScaleChange={setFitScale}
                     mode={canEdit ? 'edit' : 'view'}
@@ -919,28 +904,10 @@ export default function InvitationDesigner() {
 
       <ContextMenu position={contextMenu?.position || null} items={contextMenuItems} onClose={closeContextMenu} />
 
-      <AdminFloatingToolbar
-        z={isFullscreen ? 'z-[110]' : 'z-50'}
-        actions={[
-          {
-            id: 'test-png', readOnly: true,
-            label: 'Test PNG',
-            icon: FileImage,
-            onClick: () => handleTestExport('png'),
-            disabled: isExporting,
-          },
-          {
-            id: 'test-pdf', readOnly: true,
-            label: 'Test PDF',
-            icon: FileText,
-            onClick: () => handleTestExport('pdf'),
-            disabled: isExporting,
-          },
-        ]}
-      >
+      {/* Related tools share a menu, so the bar stays on one row. */}
+      <AdminFloatingToolbar z={isFullscreen ? 'z-[110]' : 'z-50'}>
         {!loading && (
           <>
-            {/* Pages: switch, reorder, rename, duplicate, delete, add */}
             <InvitationPageMenu
               pages={design.pages}
               currentPage={currentPage}
@@ -955,120 +922,63 @@ export default function InvitationDesigner() {
 
             {divider}
 
-            {/* Undo / redo */}
-            <Button edit
-              size="icon"
-              icon={Undo2}
-              onClick={handleUndo}
-              disabled={historyIndex <= 0}
-              title="Undo (Ctrl+Z)"
-              aria-label="Undo"
-            />
-            <Button edit
-              size="icon"
-              icon={Redo2}
-              onClick={handleRedo}
-              disabled={historyIndex >= history.length - 1}
-              title="Redo (Ctrl+Y)"
-              aria-label="Redo"
-            />
+            <Button edit size="icon" icon={Undo2} onClick={handleUndo} disabled={historyIndex <= 0} title="Undo (Ctrl+Z)" aria-label="Undo" />
+            <Button edit size="icon" icon={Redo2} onClick={handleRedo} disabled={historyIndex >= history.length - 1} title="Redo (Ctrl+Y)" aria-label="Redo" />
 
             {divider}
 
-            {/* Design tools */}
             {canEdit && <InvitationAddMenu onAdd={addElement} />}
-            <Button edit
-              size="icon"
-              icon={Grid3x3}
-              variant={design.showGrid ? 'secondary' : 'primary'}
-              onClick={() => updateDesign('showGrid', !design.showGrid)}
-              aria-pressed={!!design.showGrid}
-              title="Show grid"
-              aria-label="Show grid"
-            />
-            <Button edit
-              size="icon"
-              icon={Magnet}
-              variant={design.snapToGrid ? 'secondary' : 'primary'}
-              onClick={() => updateDesign('snapToGrid', !design.snapToGrid)}
-              aria-pressed={!!design.snapToGrid}
-              title="Snap to grid"
-              aria-label="Snap to grid"
-            />
-            <Button edit
-              size="icon"
-              icon={design.orientation === 'landscape' ? RectangleHorizontal : RectangleVertical}
-              onClick={() => updateDesign('orientation', design.orientation === 'landscape' ? 'portrait' : 'landscape')}
-              title={`Orientation: ${design.orientation === 'landscape' ? 'landscape' : 'portrait'} (click to switch)`}
-              aria-label={`Switch to ${design.orientation === 'landscape' ? 'portrait' : 'landscape'} orientation`}
-            />
-            <label className="relative p-2 rounded-xl text-tone-400 hover:bg-tone-100 cursor-pointer" title="Accent colour">
-              <span className="block w-4 h-4 rounded-full border border-white" style={{ background: design.accentColor }} />
-              <input
-                type="color"
-                value={design.accentColor || '#A67B5B'}
-                onChange={(e) => updateDesign('accentColor', e.target.value)}
-                aria-label="Accent colour"
-                className="absolute inset-0 opacity-0 cursor-pointer"
-              />
-            </label>
 
-            {/* Selected element opacity (also in the right-click menu and side panel) */}
-            {selectedItem && (
-              <div className="hidden 2xl:flex items-center">
-                {divider}
-                <div className="flex items-center gap-2 px-1" title="Element opacity">
-                  <Sliders className="w-4 h-4 text-accent" />
-                  <input
-                    type="range"
-                    min="0" max="100"
-                    aria-label="Element opacity"
-                    value={selectedItem.opacity ?? 100}
-                    onChange={(e) => handleDesignUpdate('update_item', { id: selectedItemId, opacity: parseInt(e.target.value) })}
-                    className="w-20 h-1.5 bg-tone-200 rounded-lg appearance-none cursor-pointer accent-accent"
-                  />
-                  <span className="text-[10px] font-bold text-tone-500 w-6">{selectedItem.opacity ?? 100}%</span>
-                </div>
-              </div>
-            )}
+            <ToolbarMenu icon={Eye} label={zoom === 'fit' ? 'View' : `${Math.round(currentScale * 100)}%`} title="View">
+              {(close) => (
+                <>
+                  <div className="flex items-center justify-between gap-1 px-3 py-1.5" role="group" aria-label="Zoom">
+                    <Button size="icon-sm" icon={ZoomOut} onClick={() => zoomBy(-1)} title="Zoom out (Ctrl −)" aria-label="Zoom out" />
+                    <span className="text-sm tabular-nums text-tone-700" aria-live="polite">{Math.round(currentScale * 100)}%</span>
+                    <Button size="icon-sm" icon={ZoomIn} onClick={() => zoomBy(1)} title="Zoom in (Ctrl +)" aria-label="Zoom in" />
+                  </div>
+                  <MenuItem icon={Eye} checked={zoom === 'fit'} onClick={() => setZoom('fit')}>Fit the Screen</MenuItem>
+                  <MenuItem icon={Maximize} checked={isFullscreen} onClick={() => { setIsFullscreen(!isFullscreen); close(); }}>Full Screen</MenuItem>
+                  {canEdit && (
+                    <>
+                      <MenuItem icon={Grid3x3} checked={!!design.showGrid} onClick={() => updateDesign('showGrid', !design.showGrid)}>Grid</MenuItem>
+                      <MenuItem icon={Magnet} checked={!!design.snapToGrid} onClick={() => updateDesign('snapToGrid', !design.snapToGrid)}>Snap While Dragging</MenuItem>
+                    </>
+                  )}
+                </>
+              )}
+            </ToolbarMenu>
 
             {divider}
 
-            {/* Zoom */}
-            <div className="flex items-center" role="group" aria-label="Zoom">
-              <Button size="icon" icon={ZoomOut} onClick={() => zoomBy(-1)} title="Zoom out (Ctrl −)" aria-label="Zoom out" />
-              <Button
-                className="min-w-[3.25rem] mx-1"
-                onClick={() => setZoom('fit')}
-                title="Fit to screen (Ctrl 0)"
-                aria-label={`Zoom ${Math.round(currentScale * 100)}%, click to fit`}
-              >
-                {zoom === 'fit' ? 'Fit' : `${Math.round(currentScale * 100)}%`}
-              </Button>
-              <Button size="icon" icon={ZoomIn} onClick={() => zoomBy(1)} title="Zoom in (Ctrl +)" aria-label="Zoom in" />
-            </div>
+            {/* Which card: the kind, and the event it is for */}
+            <ToolbarMenu icon={Mail} label={designType === 'invitation' ? 'Invitation' : 'Save the Date'} title="Which Card">
+              {(close) => (
+                <>
+                  <MenuItem radio checked={designType === 'invitation'} onClick={() => { setDesignType('invitation'); close(); }}>Invitation</MenuItem>
+                  <MenuItem radio checked={designType === 'save_the_date'} onClick={() => { setDesignType('save_the_date'); close(); }}>Save the Date</MenuItem>
+                  {events.length > 1 && (
+                    <>
+                      <MenuHeading>For</MenuHeading>
+                      {events.map((event) => (
+                        <MenuItem key={event.id} radio checked={eventId ? event.id === eventId : !!event.is_main} onClick={() => { changeEvent(event.is_main ? null : event.id); close(); }}>
+                          {event.name}{event.is_main ? ' (Wedding Day)' : ''}
+                        </MenuItem>
+                      ))}
+                    </>
+                  )}
+                </>
+              )}
+            </ToolbarMenu>
 
-            {divider}
-
-            {/* Event, design type + fullscreen */}
-            <EventPicker value={eventId} onChange={changeEvent} label="Design for" className="text-xs" />
-            <select
-              value={designType}
-              onChange={(e) => setDesignType(e.target.value)}
-              aria-label="Design type"
-              className="px-3 py-2 rounded-xl text-xs font-bold bg-transparent text-accent cursor-pointer hover:bg-tone-100 transition-all border-none outline-none appearance-none"
-              style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23A67B5B' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 4px center', paddingRight: '20px' }}
-            >
-              <option value="invitation">Invitation</option>
-              <option value="save_the_date">Save the Date</option>
-            </select>
-            <Button
-              size="icon"
-              icon={isFullscreen ? Minimize : Maximize}
-              onClick={() => setIsFullscreen(!isFullscreen)}
-              title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen preview'}
-              aria-label={isFullscreen ? 'Exit fullscreen' : 'Fullscreen preview'}
-            />
+            <ToolbarMenu icon={Download} label="Download" title="Download a Test Copy" compact disabled={isExporting}>
+              {(close) => (
+                <>
+                  <MenuItem icon={FileImage} onClick={() => { handleTestExport('png'); close(); }}>Picture (PNG)</MenuItem>
+                  <MenuItem icon={FileText} onClick={() => { handleTestExport('pdf'); close(); }}>Document (PDF)</MenuItem>
+                </>
+              )}
+            </ToolbarMenu>
           </>
         )}
       </AdminFloatingToolbar>
