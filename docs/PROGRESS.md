@@ -68,3 +68,8 @@ A guest who hasn't answered can ask, under the RSVP form, for one reminder: they
 - Tests: `PhotoRulesTest`, `PhotoRemovalForm.test.jsx`, `GuestPolaroidCapture.test.jsx`, `GalleryManager.test.jsx`. Photos shared before this have no recorded consent and stay as they were
 - [ ] Gallery DPIA (`L8`; people, not code)
 
+
+## The kit's new looks (kit 0.67, 30 December 2026)
+
+- [x] On by default, as Kevin asked: the dashboard's and the budget's figures are cards with charts (`weeklyTotals` in `utils/guests.js`), one of them in the opposite colours; the big day is an art card; budgets are the kit's `Meter`; choices slide; cards have the soft shadow
+- [ ] With kit 0.69, which has these on by itself: delete `cards: 'soft'`, `sliding`, `countUp`, `drift` and the `.okjt-panel` rule in `index.css`
