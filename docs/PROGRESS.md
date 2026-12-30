@@ -46,6 +46,10 @@ On the day, the couple, their team or the DJ notes songs as they play, in the So
 - Left as they are: the wedding date on the couple's own site and invitation, in the guest's language (`utils/weddingInfo.js`), and times of day on guest pages
 - [x] `okjt-seo` (the kit's) in place of `scripts/write-seo.mjs`; the `fit` variant from `@okjt/dashboard/fit.css`
 
+## Kit 0.57.1 (30 December 2026)
+
+- [x] ui 0.17.1, site 0.18.1, dashboard 0.36.1: the two-sided dialogs (documents, the plan, vendors, setting up a wedding) no longer read as a second page to a screen reader, and Tab stays inside them. Nothing changes on screen
+
 ## White dialogs in both looks (kit 0.56, 29 December 2026)
 
 - [x] Every dialog, the search window and version history are white with dark words in light and dark, with no lines between header, body, columns and buttons. The dark dashboard's own colours get their light values back inside a dialog (`index.css`; `colorModeScope.test.js`)
