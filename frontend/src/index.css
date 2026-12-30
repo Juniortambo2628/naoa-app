@@ -24,14 +24,6 @@
   --okjt-auth-placeholder: #B8A898;
 }
 
-/* Dark mode (the marketing pages' toggle): shadows are black. The kit's
-   cards and Naoa's own tint their shadow with --okjt-shadow (default: ink),
-   and ink is light in dark mode, which made a pale glow round every card.
-   .stay-light panels go back to ink. The dashboard (.admin-theme) keeps its own. */
-:root[data-theme="dark"]:not(.admin-theme) {
-  --okjt-shadow: #000000;
-}
-
 /* Local Fonts */
 @font-face {
   font-family: 'Great Vibes';
