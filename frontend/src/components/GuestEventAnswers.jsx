@@ -48,7 +48,8 @@ export function EventAnswerList({ events, value, onChange, code }) {
               </div>
             )}
             <SegmentedControl
-              className="mt-3 gap-3"
+              sliding
+              className="mt-3"
               fullWidth
               aria-label={event.name}
               options={[

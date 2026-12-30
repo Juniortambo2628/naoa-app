@@ -266,7 +266,7 @@ export default function AdminTestLab() {
           <Block title="Live Update">
             <div className="space-y-4">
               <AdminTextarea label="Message" rows={3} value={liveMsg} onChange={(e) => setLiveMsg(e.target.value)} placeholder="e.g. Ceremony starting in 5 minutes!" />
-              <SegmentedControl aria-label="Live update type" className="gap-2" options={LIVE_TYPE_OPTIONS} value={liveType} onChange={setLiveType} />
+              <SegmentedControl sliding aria-label="Live update type" options={LIVE_TYPE_OPTIONS} value={liveType} onChange={setLiveType} />
               <Button edit icon={Radio} onClick={handleSimulateLiveUpdate} disabled={loading || !liveMsg.trim()}>Post it</Button>
               <p className="text-sm text-tone-500">Guests see it on the programme page.</p>
             </div>

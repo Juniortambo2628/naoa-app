@@ -63,6 +63,7 @@ export default function RsvpReminder({ code, reminder }) {
         <form noValidate className="mt-4 space-y-4" onSubmit={(e) => { e.preventDefault(); save({ via, contact: contact.trim(), agree }); }}>
           {state.ways.length > 1 && (
             <SegmentedControl
+              sliding
               fullWidth
               aria-label={t('rsvp.reminder.how')}
               value={via}

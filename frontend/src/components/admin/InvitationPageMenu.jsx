@@ -37,7 +37,7 @@ export default function InvitationPageMenu({
 
   return (
     <div className="flex items-center gap-0.5" ref={ref}>
-      <Button size="icon" icon={ChevronLeft} onClick={() => onGoTo(currentPage - 1)} disabled={currentPage <= 0} title="Previous page" aria-label="Previous page" />
+      <Button size="icon" icon={ChevronLeft} onClick={() => onGoTo(currentPage - 1)} disabled={currentPage <= 0} title="Previous page" aria-label="Previous page" className="max-sm:hidden" />
 
       <div className="relative">
         <Button
@@ -141,7 +141,7 @@ export default function InvitationPageMenu({
         </AnimatePresence>
       </div>
 
-      <Button size="icon" icon={ChevronRight} onClick={() => onGoTo(currentPage + 1)} disabled={currentPage >= total - 1} title="Next page" aria-label="Next page" />
+      <Button size="icon" icon={ChevronRight} onClick={() => onGoTo(currentPage + 1)} disabled={currentPage >= total - 1} title="Next page" aria-label="Next page" className="max-sm:hidden" />
     </div>
   );
 }

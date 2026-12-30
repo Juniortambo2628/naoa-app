@@ -1,6 +1,7 @@
+import { useState } from 'react';
 import { Check } from 'lucide-react';
 import { AdminPageLayout, AdminSectionCard } from '@okjt/dashboard';
-import { labelCase } from '@okjt/ui';
+import { SegmentedControl, labelCase } from '@okjt/ui';
 
 /**
  * A dashboard page (Kevin, 23 December 2026: Mkreativity's arrangement): the
@@ -12,25 +13,55 @@ import { labelCase } from '@okjt/ui';
  * Takes the kit's AdminPageLayout props. The content goes in the one card,
  * named after the panel's chosen item, or the page.
  *
+ * A card with more than fits has `tabs` ([{ id, label, content }]): one part
+ * shows at a time, chosen in the card's header (Kevin, 30 December 2026). A
+ * section takes `tabs` in place of `render` too. Long lists scroll instead.
+ *
  * @param {string} title         - the page's name, for a card without a panel to name it
- * @param {object|false} [card]  - { title, description, actions, footer, flush (no padding, for
- *                                 a list), bodyClassName }; false leaves the content without a card
+ * @param {object} [panel]       - the kit's, and `namesOnly`: a row is one line, so more of them fit; the
+ *                                 chosen one's description goes under the card's title
+ * @param {ReactNode} [figures]  - AdminSummaryCards with charts, above the card; the panel keeps its full height beside both
+ * @param {object|false} [card]  - { title, description, actions, footer, tabs, flush (no padding,
+ *                                 for a list), bodyClassName }; false leaves the content without a card
  */
-export default function Page({ title, card = {}, panel, selection, children, ...rest }) {
+export default function Page({ title, card = {}, panel, selection, sections, figures, children, ...rest }) {
+  const [tabOf, setTabOf] = useState({}); // which tab each card is on
+  const tabbed = (id, name, tabs) => {
+    const tab = tabs.find((t) => t.id === tabOf[id]) || tabs[0];
+    return {
+      actions: tabs.length > 1 && (
+        <SegmentedControl
+          sliding
+          size="sm"
+          aria-label={name}
+          options={tabs.map((t) => ({ value: t.id, label: labelCase(t.label) }))}
+          value={tab.id}
+          onChange={(next) => setTabOf((now) => ({ ...now, [id]: next }))}
+        />
+      ),
+      content: tab.content,
+    };
+  };
   const chosen = panel?.items?.find((item) => item.id === panel.activeId);
   // A picked row with nothing to do leaves the page's own actions on the bar.
   const picked = selection?.actions.some((a) => !a.hidden) ? selection : null;
+  const name = card.title || labelCase(chosen?.label || title || '');
+  const parts = card.tabs?.length ? tabbed(panel?.activeId || 'card', name, card.tabs) : null;
+  const shown = sections?.map(({ tabs, ...section }) => (tabs ? { ...section, ...tabbed(section.id, section.title || section.label, tabs) } : section));
   return (
-    <AdminPageLayout panel={panel} selection={picked} {...rest} fill={!rest.sections && card !== false}>
-      {rest.sections || card === false ? children : (
+    <AdminPageLayout panel={panel?.namesOnly ? { ...panel, items: panel.items.map(({ description: _, ...item }) => ({ ...item, nameOnly: true })) } : panel} selection={picked} sections={shown} {...rest} fill={!sections && card !== false}>
+      {figures && !sections && <div className="fit:shrink-0">{figures}</div>}
+      {sections || card === false ? children : (
         <AdminSectionCard
-          title={card.title || labelCase(chosen?.label || title || '')}
-          description={card.description}
-          actions={card.actions}
+          key={parts ? panel?.activeId : undefined}
+          title={name}
+          description={card.description ?? (panel?.namesOnly && !figures ? chosen?.description : undefined)}
+          actions={parts?.actions || card.actions}
           footer={card.footer}
           flush={card.flush}
           bodyClassName={card.bodyClassName}
         >
+          {parts?.content}
           {children}
         </AdminSectionCard>
       )}

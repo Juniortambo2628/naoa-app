@@ -9,6 +9,7 @@ use App\Traits\AdminNotifiable;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 
 class GiftController extends Controller
@@ -126,9 +127,11 @@ class GiftController extends Controller
     public function statistics(): JsonResponse
     {
         $totalGifts = Gift::count();
-        $claimedGifts = Gift::whereHas('claims')
-            ->where('is_cash_fund', false)
-            ->count();
+        $claimed = Gift::whereHas('claims')->where('is_cash_fund', false);
+        $claimedGifts = (clone $claimed)->count();
+        // When each was first reserved, and nothing about who: the dashboard's chart.
+        $reservedAt = (clone $claimed)->withMin('claims', 'created_at')->pluck('claims_min_created_at')
+            ->sort()->map(fn ($at) => Carbon::parse($at)->toJSON())->values();
         $totalValue = GiftClaim::sum('amount');
         $cashFundTotal = GiftClaim::whereHas('gift', fn ($q) => $q->where('is_cash_fund', true))
             ->sum('amount');
@@ -136,6 +139,7 @@ class GiftController extends Controller
         return $this->successResponse([
             'total_gifts' => $totalGifts,
             'claimed_gifts' => $claimedGifts,
+            'reserved_at' => $reservedAt,
             'total_value' => $totalValue,
             'cash_fund_total' => $cashFundTotal,
         ]);

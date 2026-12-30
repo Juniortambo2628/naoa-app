@@ -153,3 +153,15 @@ export function sortGuests(guests, { key, dir } = DEFAULT_GUEST_SORT) {
 export const nextSort = (current, key) => (current.key === key
   ? { key, dir: current.dir === 'asc' ? 'desc' : 'asc' }
   : { key, dir: GUEST_SORTS[key]?.defaultDir || 'asc' });
+
+/** Counts at the end of each of the last `weeks` weeks, oldest first, today last, for the charts on the figures. */
+export function weeklyTotals(guests, dateOf, { weeks = 8, now = Date.now() } = {}) {
+  const dates = guests.map((g) => new Date(dateOf(g) ?? 0).getTime());
+  return Array.from({ length: weeks }, (_, i) => {
+    const end = now - (weeks - 1 - i) * 7 * DAY_MS;
+    return dates.filter((at) => at <= end).length;
+  });
+}
+
+/** What each week added to such totals. The first week has none before it, so it is left out. */
+export const weeklyGains = (totals) => totals.slice(1).map((n, i) => Math.max(0, n - totals[i]));

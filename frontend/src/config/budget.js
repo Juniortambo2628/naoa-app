@@ -32,6 +32,12 @@ export function formatMoney(amount, currency = 'KES') {
   return kitMoney(amount, { currency });
 }
 
+/** Money on a small card: "KES 620K", "KES 1.8M". The exact amount is in the card below. */
+export function shortMoney(amount, currency = 'KES') {
+  const short = new Intl.NumberFormat('en', { notation: 'compact', maximumSignificantDigits: 3 });
+  return Math.abs(amount) < 100000 ? formatMoney(amount, currency) : `${currency} ${short.format(amount)}`;
+}
+
 /** "Aug 2026" from "2026-08". */
 export const monthLabel = (ym) => {
   const [y, m] = ym.split('-').map(Number);

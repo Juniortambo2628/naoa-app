@@ -175,6 +175,18 @@ class GiftTest extends TestCase
         $this->assertEquals(1, $data['claimed_gifts']);
     }
 
+    public function test_statistics_say_when_each_gift_was_first_reserved_and_not_by_whom(): void
+    {
+        [$first, $second] = Gift::factory()->count(2)->physicalGift()->create();
+        GiftClaim::factory()->create(['gift_id' => $second->id, 'created_at' => '2026-12-20 09:00:00']);
+        GiftClaim::factory()->create(['gift_id' => $first->id, 'created_at' => '2026-12-08 09:00:00']);
+        GiftClaim::factory()->create(['gift_id' => $first->id, 'created_at' => '2026-12-01 09:00:00']);
+        GiftClaim::factory()->create(['gift_id' => Gift::factory()->cashFund()->create()->id]);
+
+        $this->actingAs($this->admin, 'sanctum')->getJson('/api/gifts/statistics')
+            ->assertJsonPath('data.reserved_at', ['2026-12-01T09:00:00.000000Z', '2026-12-20T09:00:00.000000Z']);
+    }
+
     public function test_admin_can_remove_claim_to_undo_reservation(): void
     {
         $gift = Gift::factory()->physicalGift()->create(['is_available' => true]);

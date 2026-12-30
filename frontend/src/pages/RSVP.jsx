@@ -456,9 +456,9 @@ export default function RSVP() {
                             </div>
                             
                             <SegmentedControl
+                                sliding
                                 aria-label="Would you like to dedicate a song to the couple?"
                                 fullWidth
-                                className="gap-4"
                                 options={[
                                     { value: 'yes', label: 'Yes, I have one' },
                                     { value: 'no', label: 'No, thank you' },

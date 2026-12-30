@@ -191,7 +191,7 @@ export function buildPageMenu(ctx) {
         { type: 'custom', render: () => <ColorRow value={design.accentColor} presets={presetColors} onChange={(c) => updateDesign('accentColor', c)} /> },
       ],
     },
-    { label: 'Change background…', icon: LayoutTemplate, onSelect: () => openTab('style') },
+    { label: 'Change background…', icon: LayoutTemplate, onSelect: () => openTab('page') },
     { label: 'Remove background image', icon: ImageOff, disabled: !design.bgImage, onSelect: () => updateDesign('bgImage', null) },
     {
       label: 'Orientation', icon: design.orientation === 'landscape' ? RectangleHorizontal : RectangleVertical, submenu: [
@@ -199,11 +199,11 @@ export function buildPageMenu(ctx) {
         { label: 'Landscape', icon: RectangleHorizontal, checked: design.orientation === 'landscape', onSelect: () => updateDesign('orientation', 'landscape') },
       ],
     },
-    { label: 'Show frame', checked: design.frame?.visible !== false, onSelect: () => updateDesign('frame', { ...(design.frame || {}), visible: design.frame?.visible === false }) },
-    { label: 'Show illustrations', checked: design.showIllustrations !== false, onSelect: () => updateDesign('showIllustrations', design.showIllustrations === false) },
+    { label: 'Show frame', checked: design.items.some((i) => i.type === 'frame'), onSelect: () => updateDesign('frame', { ...(design.frame || {}), visible: !design.items.some((i) => i.type === 'frame') }) },
+    { label: 'Show illustrations', checked: !!design.showIllustrations, onSelect: () => updateDesign('showIllustrations', !design.showIllustrations) },
     { type: 'separator' },
     { label: 'Show grid', icon: Grid3x3, checked: !!design.showGrid, onSelect: () => updateDesign('showGrid', !design.showGrid) },
     { label: 'Snap to grid', icon: Magnet, checked: !!design.snapToGrid, onSelect: () => updateDesign('snapToGrid', !design.snapToGrid) },
-    { label: 'More layout options…', icon: Sliders, onSelect: () => openTab('layout') },
+    { label: 'More page options…', icon: Sliders, onSelect: () => openTab('page') },
   ];
 }

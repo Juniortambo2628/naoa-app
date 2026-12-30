@@ -18,7 +18,7 @@ const toRgb = (hex) => {
   return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
 };
 const toHex = (rgb) => '#' + rgb.map(v => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, '0')).join('').toUpperCase();
-const mix = (hex, target, amount) => {
+export const mix = (hex, target, amount) => {
   const a = toRgb(hex);
   const b = toRgb(target);
   return toHex(a.map((v, i) => v + (b[i] - v) * amount));

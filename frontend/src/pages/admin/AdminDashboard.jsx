@@ -4,12 +4,12 @@ import '@okjt/dashboard/toolbar-glass.css';
 import { Link, Routes, Route, useNavigate } from 'react-router-dom';
 import { formatDistanceToNow } from 'date-fns';
 import {
-  AlertCircle, LayoutDashboard, ListTodo, Users, Gift, ChevronRight, Clock, MessageSquare, PieChart, UserCheck, CheckCircle,
+  AlertCircle, LayoutDashboard, ListTodo, Users, ChevronRight, MessageSquare, PieChart, CheckCircle,
 } from 'lucide-react';
 
-import { Badge, Spinner } from '@okjt/ui';
+import { ArtCard, Badge, Meter, Spinner } from '@okjt/ui';
 import { AdminPageHero, AdminSummaryCards, EmptyState, QueryError, DashboardShell } from '@okjt/dashboard';
-import Page, { Block } from '../../components/admin/Page';
+import Page from '../../components/admin/Page';
 import RsvpProgressBar from '../../components/admin/RsvpProgressBar';
 
 import { useAuth } from '../../context/AuthContext';
@@ -17,12 +17,13 @@ import { useGuests, useGuestDuplicates, useGiftStats, useSettings, useContent, u
 import { useAddressSearch } from '../../hooks/useAddressSearch';
 import { formatMoney } from '../../config/budget';
 import { bucketFor } from '../../config/tasks';
-import { guestStats, guestTodos } from '../../utils/guests';
-import { RSVP_STATUSES, RSVP_TONES, rsvpStatus, percent, guestListLink } from '../../utils/rsvp';
+import { guestStats, guestTodos, weeklyGains, weeklyTotals } from '../../utils/guests';
+import { RSVP_TONES, rsvpStatus, percent, guestListLink } from '../../utils/rsvp';
 import { getChosenDate, getWeddingInfo } from '../../utils/weddingInfo';
 import { WEDDING_DEFAULTS } from '../../utils/weddingDefaults';
 import { weddingSlug } from '../../utils/wedding';
 import { formatDay } from '@okjt/ui/helpers';
+import useContrastPanel from '../../hooks/useContrastPanel';
 
 // Admin sub-pages are lazy-loaded so each becomes its own chunk, keeping the
 // initial admin bundle small instead of shipping every screen at once.
@@ -90,6 +91,13 @@ function NextTasks({ tasks }) {
   );
 }
 
+// The drawing in Naoa's copper: the dashboard's own accent is ink.
+const BIG_DAY_INKS = {
+  '--okjt-art-1': 'var(--color-accent-strong)',
+  '--okjt-art-2': 'color-mix(in srgb, var(--color-accent-strong) 72%, var(--color-surface))',
+  '--okjt-art-3': 'var(--color-accent-soft)',
+};
+
 /** Where the budget stands. */
 function BudgetGlance({ budget }) {
   const totals = budget?.summary?.totals;
@@ -100,14 +108,16 @@ function BudgetGlance({ budget }) {
   }
   return (
     <>
-      <div className="h-3 overflow-hidden rounded-full bg-tone-200">
-        <div className="h-full rounded-full bg-positive" style={{ width: `${totals.committed ? Math.min(100, (totals.paid / totals.committed) * 100) : 0}%` }} />
-      </div>
-      <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm text-tone-600">
-        <span>Paid <strong className="text-ink">{money(totals.paid)}</strong></span>
-        <span>Planned <strong className="text-ink">{money(totals.committed)}</strong></span>
-        {totals.budget !== null && <span>Budget <strong className="text-ink">{money(totals.budget)}</strong></span>}
-      </div>
+      <Meter
+        label="Budget"
+        total={totals.budget ?? undefined}
+        rest={totals.budget !== null ? 'Left' : undefined}
+        format={money}
+        parts={[
+          { label: 'Paid', value: totals.paid, tone: 'ok' },
+          { label: 'Still to pay', value: Math.max(0, totals.committed - totals.paid), tone: 'wait' },
+        ]}
+      />
       {warning && <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-800"><strong>{warning.title}.</strong> {warning.text}</p>}
     </>
   );
@@ -150,34 +160,64 @@ function DashboardOverview() {
     : countdown.days > 0 ? `${countdown.days} ${countdown.days === 1 ? 'day' : 'days'} to go`
       : countdown.days === 0 ? 'Today' : 'Married!';
 
+  // The last eight weeks, from the same list as the figures.
+  const weeks = useMemo(() => {
+    const replied = guests.filter((g) => g.rsvp_status && g.rsvp_status !== 'pending');
+    return {
+      invited: weeklyTotals(guests, (g) => g.created_at),
+      confirmed: weeklyTotals(guests.filter((g) => g.rsvp_status === 'confirmed'), (g) => g.updated_at),
+      replies: weeklyGains(weeklyTotals(replied, (g) => g.updated_at)),
+    };
+  }, [guests]);
+  const chart = (values, kind) => (guests.length ? { values, kind, labels: values.map((_, i) => (i === values.length - 1 ? 'Now' : `${values.length - 1 - i} wks ago`)) } : undefined);
+
   const statCards = [
-    { label: 'Invited', value: value(stats.total), icon: Users, color: '#A67B5B', hint: `${stats.plusOnes} plus-ones`, onClick: () => navigate(guestListLink({ status: 'all' })) },
-    { label: 'Confirmed', value: value(stats.confirmed), icon: UserCheck, color: RSVP_STATUSES.confirmed.color, hint: 'Expected headcount', onClick: () => navigate(guestListLink({ status: 'confirmed' })) },
-    { label: 'Awaiting reply', value: value(stats.pending), icon: Clock, color: RSVP_STATUSES.pending.color, hint: `${percent(stats.responded, stats.total)} have replied`, onClick: () => navigate(guestListLink({ status: 'pending' })) },
-    { label: 'Gifts reserved', value: giftStats ? giftStats.claimed_gifts ?? 0 : '—', icon: Gift, color: '#C8A68E', hint: giftStats?.total_gifts ? `of ${giftStats.total_gifts} gifts` : 'Registry', onClick: () => navigate('/admin/dashboard/gifts') },
+    { label: 'Confirmed', value: value(stats.confirmed), hint: 'Expected headcount', chart: chart(weeks.confirmed), contrast: true, onClick: () => navigate(guestListLink({ status: 'confirmed' })) },
+    { label: 'Invited', value: value(stats.total), hint: `${stats.plusOnes} plus-ones`, chart: chart(weeks.invited), onClick: () => navigate(guestListLink({ status: 'all' })) },
+    { label: 'Awaiting reply', value: value(stats.pending), hint: `${percent(stats.responded, stats.total)} have replied`, chart: chart(weeks.replies, 'bars') && { ...chart(weeks.replies, 'bars'), label: 'Replies each week' }, onClick: () => navigate(guestListLink({ status: 'pending' })) },
+    { label: 'Gifts reserved', value: giftStats ? giftStats.claimed_gifts ?? 0 : '—', hint: giftStats?.total_gifts ? `of ${giftStats.total_gifts} gifts` : 'Registry', chart: giftStats?.reserved_at?.length ? { values: weeklyTotals(giftStats.reserved_at, (at) => at), labels: ['7 wks ago', 'Now'] } : undefined, onClick: () => navigate('/admin/dashboard/gifts') },
   ];
 
   const sections = [
     {
       id: 'glance', label: 'At a glance', title: 'At a Glance', icon: LayoutDashboard,
-      render: () => (
-        <>
-          <Block title="The Big Day">
-            {bigDay ? (
-              <>
-                <p className="font-display text-4xl font-light text-ink">{bigDay}</p>
-                <p className="mt-2 text-sm text-tone-600">{[formatDay(countdown.date, { weekday: 'long', month: 'long' }), venue].filter(Boolean).join(' · ')}</p>
-              </>
-            ) : <p className="text-tone-600">Set the wedding date in Settings to see the countdown.</p>}
-          </Block>
-          <Block title="RSVP Progress" actions={<span className="text-sm text-tone-500">{value(stats.responded)} of {value(stats.total)} replied</span>}>
-            {loading ? <EmptyState loading rows={1} /> : <RsvpProgressBar stats={stats} />}
-          </Block>
-          <Block title="Budget" actions={seeAll('/admin/dashboard/budget', 'Open budget')}>
-            <BudgetGlance budget={budget} />
-          </Block>
-        </>
-      ),
+      tabs: [
+        {
+          id: 'day',
+          label: 'The big day',
+          content: (
+            <ArtCard
+              drift
+              style={BIG_DAY_INKS}
+              className="!min-h-[8rem] fit:!min-h-full"
+              title={bigDay || 'No date yet'}
+              text={bigDay
+                ? [formatDay(countdown.date, { weekday: 'long', month: 'long' }), venue].filter(Boolean).join(' · ')
+                : 'Set the wedding date in Settings to see the countdown.'}
+            />
+          ),
+        },
+        {
+          id: 'replies',
+          label: 'RSVPs',
+          content: (
+            <>
+              <p className="mb-3 text-sm text-body">{value(stats.responded)} of {value(stats.total)} replied</p>
+              {loading ? <EmptyState loading rows={1} /> : <RsvpProgressBar stats={stats} />}
+            </>
+          ),
+        },
+        {
+          id: 'budget',
+          label: 'Budget',
+          content: (
+            <>
+              <BudgetGlance budget={budget} />
+              <p className="mt-4">{seeAll('/admin/dashboard/budget', 'Open budget')}</p>
+            </>
+          ),
+        },
+      ],
     },
     {
       id: 'attention', label: 'Needs attention', title: 'Needs Attention', icon: AlertCircle, count: todos.length || undefined,
@@ -246,8 +286,8 @@ function DashboardOverview() {
           breadcrumb={[{ label: 'Dashboard' }]}
         />
       }
-      summary={<AdminSummaryCards cards={statCards} columns={4} />}
     >
+      <AdminSummaryCards variant="plain" countUp cards={statCards} columns={4} />
       {isError && <QueryError what="your guest list" error={error} onRetry={refetch} />}
 
     </Page>
@@ -265,6 +305,7 @@ export default function AdminDashboard() {
   const { isAuthenticated, loading, weddings, signedOut } = useAuth();
   // The phone toolbar: the kit's glass bar (Naoa's key, so phones that went solid stay solid).
   useGlassToolbar({ storageKey: 'naoa-toolbar-solid' });
+  useContrastPanel();
   const navigate = useNavigate();
   const slug = weddingSlug();
   const member = weddings.some((w) => w.slug === slug);

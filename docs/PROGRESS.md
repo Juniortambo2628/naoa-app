@@ -68,3 +68,18 @@ A guest who hasn't answered can ask, under the RSVP form, for one reminder: they
 - Tests: `PhotoRulesTest`, `PhotoRemovalForm.test.jsx`, `GuestPolaroidCapture.test.jsx`, `GalleryManager.test.jsx`. Photos shared before this have no recorded consent and stay as they were
 - [ ] Gallery DPIA (`L8`; people, not code)
 
+
+## The kit's new looks (kit 0.67, 30 December 2026)
+
+- [x] On by default, as Kevin asked: the dashboard's and the budget's figures are cards with charts (`weeklyTotals` in `utils/guests.js`), one of them in the opposite colours; the big day is an art card; budgets are the kit's `Meter`; choices slide; cards have the soft shadow
+- [x] Cards show one part at a time (`tabs` on `Page` and its sections), the budget's figures sit above its card, and the side panel is in the opposite colours with a drawing on it and on dialogs (`panel-look.css`, `useContrastPanel`)
+- [ ] With kit 0.69, which has these on by itself: delete `cards: 'soft'`, `sliding`, `countUp`, `drift` and the `.okjt-panel` rule in `index.css`
+- [ ] With kit 0.70, which has the panel's colours and the drawings: delete `useContrastPanel` and the drawings in `panel-look.css`; keep the `.okjt-contrast` colours
+
+## The invitation designer (30 December 2026)
+
+- [x] Three ready-made templates, Garden Arch, Editorial and Heritage, in place of the placeholder photos (`utils/invitationLooks.js`; the drawings are `components/admin/designer/InvitationArt.jsx`, made here, nothing to load). They keep the couple's words, extra lines and pictures, fit long names, and are laid out again when the card is turned. A new design starts from Garden Arch
+- [x] A saved design is left as it is, one with an old placeholder photo included: Page, Remove takes the photo off
+- [x] Design Tools in five parts (Design, Colours, Words, Items, Page; `components/admin/designer/`). Picking something on the card opens its tools under it. A colour combination now changes the words too
+- [x] The floating bar on one row: Add, View, which card, and Download are menus (`ToolbarMenu`)
+- [x] Frame and Snap to Grid switches that did nothing now work

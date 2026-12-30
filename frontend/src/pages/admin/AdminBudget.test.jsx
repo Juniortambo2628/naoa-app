@@ -31,15 +31,25 @@ const renderPage = () => render(
 describe('Budget page', () => {
   it('shows the totals and the insights', () => {
     renderPage()
-    expect(screen.getAllByText('KES 1,000,000').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('KES 1M').length).toBeGreaterThan(0)
+    // What to worry about shows at once; the rest of the insights are a tab away.
+    expect(screen.getByText(/Venue hire is over its estimate/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('radio', { name: 'Insights' }))
     expect(screen.getByText('Venue hire is over its estimate')).toBeInTheDocument()
+    expect(screen.queryByRole('img', { name: /^Budget:/ })).not.toBeInTheDocument()
+  })
+
+  it('draws what is left and where the money is planned to go', () => {
+    renderPage()
+    expect(screen.getByRole('img', { name: /^Paid, still to pay and left: .*KES 100K to KES 450K/ })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: /^Planned for each category: 2 points, KES 200K to KES 350K/ })).toBeInTheDocument()
   })
 
   it('lists budget lines by category with their payments, and what is due', async () => {
     renderPage()
     const panel = screen.getByRole('complementary', { name: 'Budget' })
     fireEvent.click(within(panel).getByRole('button', { name: /Budget lines/ }))
-    expect(screen.getByText('Traditional ceremony')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Traditional ceremony' })).toBeInTheDocument()
     expect(screen.getByText('KES 250,000 to pay')).toBeInTheDocument()
     // Picking a line puts its actions on the bar; its details are a dialog.
     fireEvent.click(screen.getByRole('button', { name: 'Venue hire' }))
@@ -50,7 +60,9 @@ describe('Budget page', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: /Close/ }))
 
     fireEvent.click(within(panel).getByRole('button', { name: /Payments/ }))
-    expect(screen.getByText('Due in the Next 30 Days')).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Next 30 Days' })).toBeChecked()
+    fireEvent.click(screen.getByRole('radio', { name: 'Every Payment' }))
+    expect(screen.getByText(/QX12AB/)).toBeInTheDocument()
   })
 
   it('formats money without cents', () => {

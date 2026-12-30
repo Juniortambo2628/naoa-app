@@ -44,7 +44,7 @@ describe('mock-ups stay light in dark mode (.stay-light)', () => {
 
   it('has the light value of every colour the dark mode changes', () => {
     const theme = read('okjt-theme.css')
-    const light = vars(theme.split(':root {')[0])
+    const light = vars(theme.split(/\n(?:\.okjt-panel|:root) \{/)[0])
     const dark = vars(theme.match(/:root\[data-theme="dark"\] \{([^}]*)\}/)[1])
     const stay = vars(read('index.css').match(/\.stay-light \{([^}]*)\}/)[1])
     expect(Object.keys(stay).sort()).toEqual(Object.keys(dark).sort())

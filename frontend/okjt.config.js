@@ -30,6 +30,9 @@ export default {
     // their own (Safari's Adaptive Dark Mode, Chrome's Auto Dark Mode) show
     // these colours as they are.
     colorScheme: 'light',
+    // Cards lifted off the page: a soft shadow in Naoa's own brown, or in the
+    // dark a card a little lighter with a thin edge.
+    cards: 'soft',
     followSystem: false,
     colors: {
       ink: '#2B221C',

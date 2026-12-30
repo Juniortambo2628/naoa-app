@@ -6,6 +6,7 @@
 @import "@okjt/dashboard/glass.css";
 /* "fit": screens tall enough for the fixed-height admin pages, where only the list rows scroll. */
 @import "@okjt/dashboard/fit.css";
+@import "./panel-look.css";
 /* The kit's components ship their class names in dist/: let Tailwind see them. */
 @source "../node_modules/@okjt/site/dist";
 @source "../node_modules/@okjt/ui/dist";
@@ -22,14 +23,6 @@
   --okjt-auth-glow: #D08A5E;
   --okjt-auth-focus: #C49274;
   --okjt-auth-placeholder: #B8A898;
-}
-
-/* Dark mode (the marketing pages' toggle): shadows are black. The kit's
-   cards and Naoa's own tint their shadow with --okjt-shadow (default: ink),
-   and ink is light in dark mode, which made a pale glow round every card.
-   .stay-light panels go back to ink. The dashboard (.admin-theme) keeps its own. */
-:root[data-theme="dark"]:not(.admin-theme) {
-  --okjt-shadow: #000000;
 }
 
 /* Local Fonts */
@@ -747,6 +740,7 @@ textarea:focus-visible,
   --color-stone-400: #6e6660;
   --color-stone-500: #615a54;
 }
+.admin-theme:not([data-theme="dark"]) .okjt-contrast,
 .admin-theme[data-theme="dark"] {
   --naoa-page:
     radial-gradient(ellipse 55% 45% at 88% 4%, rgb(214 166 132 / 0.2), transparent 70%),
@@ -787,8 +781,22 @@ textarea:focus-visible,
   --color-purple-50: rgb(170 140 210 / 0.12); --color-purple-100: rgb(170 140 210 / 0.2); --color-purple-600: #c3abe6; --color-purple-700: #cfbbec; --color-purple-800: #dccdf2;
 }
 
+/* The theme's soft card shadow, and a chosen card's ring, on the glass: the
+   kit's glass.css took both away. Goes with the kit release that keeps them. */
+.admin-theme .okjt-panel[class~="bg-surface"] {
+  box-shadow: var(--tw-ring-shadow, 0 0 #0000), var(--okjt-card-shadow, 0 0 #0000);
+}
+
+/* A short laptop window: lower charts on the figure cards, without their dates,
+   so the card under them keeps its room. Kit candidate. */
+@media (min-width: 64rem) and (max-height: 48rem) {
+  .admin-theme [data-mini-chart] > [role="img"] { height: 1.75rem; }
+  .admin-theme [data-mini-chart] > [aria-hidden] { display: none; }
+}
+
 /* Dialogs are white with dark words in both looks (kit 0.56). The theme turns
    its own colours light on .okjt-dialog; these are the ones changed above. */
+.admin-theme[data-theme="dark"] .okjt-contrast,
 .admin-theme[data-theme="dark"] .okjt-dialog {
   --okjt-glass: rgb(255 255 255 / 0.58);
   --okjt-toolbar-glass-bg: initial; --okjt-toolbar-solid-bg: initial; --okjt-toolbar-glass-border: initial;
