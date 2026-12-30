@@ -10,7 +10,7 @@ import { budgetService, documentService } from '../../services/api';
 import { Button, Meter } from '@okjt/ui';
 import { AdminPageHero, AdminSummaryCards, AdminModal, EmptyState, QueryError, AdminInput, AdminSelect, AdminTextarea, StkPrompt, useAdminAction, useRowSelection, useSearch } from '@okjt/dashboard';
 import { useQueryClient } from '@tanstack/react-query';
-import { BUDGET_CATEGORIES, PAYMENT_METHODS, categoryLabel, formatMoney, monthLabel } from '../../config/budget';
+import { BUDGET_CATEGORIES, PAYMENT_METHODS, categoryLabel, formatMoney, monthLabel, shortMoney } from '../../config/budget';
 import Page, { Block, PickRow } from '../../components/admin/Page';
 import DocumentInbox from '../../components/admin/documents/DocumentInbox';
 import BudgetAlerts from '../../components/admin/documents/BudgetAlerts';
@@ -113,15 +113,28 @@ export default function AdminBudget() {
   const { totals } = summary;
   const money = (n) => formatMoney(n, currency);
 
+  const short = (n) => shortMoney(n, currency);
   const paidSoFar = summary.monthly.map((m) => m.cumulative);
+  const since = summary.monthly.map((m) => monthLabel(m.month));
+  const months = (values, label) => (paidSoFar.length > 1 ? { values, labels: since, label } : undefined);
+  const unpaid = Math.max(0, totals.committed - totals.paid);
+  // The biggest category last, where the chart is strongest.
+  const byCategory = summary.by_category.filter((c) => c.cost > 0).sort((a, b) => a.cost - b.cost);
   const cards = [
-    { label: 'Paid', value: totals.paid, format: money, hint: totals.committed ? `${Math.round((totals.paid / totals.committed) * 100)}% of ${money(totals.committed)} planned` : `${items.length} budget lines`, chart: paidSoFar.length > 1 ? { values: paidSoFar, labels: summary.monthly.map((m) => monthLabel(m.month)) } : undefined, contrast: true },
-    { label: 'Still to pay', value: totals.balance, format: money, hint: summary.overdue.length ? `${summary.overdue.length} overdue` : 'Nothing overdue', chart: paidSoFar.length > 1 ? { values: paidSoFar.map((paid) => Math.max(0, totals.committed - paid)), labels: summary.monthly.map((m) => monthLabel(m.month)), label: 'Still to pay after each month' } : undefined },
+    { label: 'Paid', value: totals.paid, format: short, hint: totals.committed ? `${Math.round((totals.paid / totals.committed) * 100)}% of what’s planned` : `${items.length} budget lines`, chart: months(paidSoFar), contrast: true },
+    { label: 'Still to pay', value: totals.balance, format: short, hint: summary.overdue.length ? `${summary.overdue.length} overdue` : 'Nothing overdue', chart: months(paidSoFar.map((paid) => Math.max(0, totals.committed - paid)), 'Still to pay after each month') },
     totals.remaining !== null && totals.remaining < 0
-      ? { label: 'Over budget by', value: -totals.remaining, format: money, hint: 'Plans exceed the total' }
-      : { label: 'Left in budget', value: totals.remaining === null ? '—' : totals.remaining, format: money, hint: 'Not yet planned' },
-    { label: 'Total budget', value: totals.budget === null ? 'Not set' : totals.budget, format: money, hint: 'Click to change', onClick: () => setSettingTotal(true) },
+      ? { label: 'Over budget by', value: -totals.remaining, format: short, hint: 'Plans exceed the total', chart: { kind: 'bars', values: [totals.budget, totals.committed], labels: ['Budget', 'Planned'], label: 'The budget and what is planned' } }
+      : { label: 'Left in budget', value: totals.remaining === null ? '—' : totals.remaining, format: short, hint: 'Not yet planned', chart: totals.remaining === null ? undefined : { kind: 'bars', values: [totals.paid, unpaid, totals.remaining], labels: ['Paid', 'To pay', 'Left'], label: 'Paid, still to pay and left' } },
+    { label: 'Total budget', value: totals.budget === null ? 'Not set' : totals.budget, format: short, hint: 'Click to change', onClick: () => setSettingTotal(true), chart: byCategory.length > 1 ? { kind: 'bars', values: byCategory.map((c) => c.cost), labels: byCategory.map((c) => categoryLabel(c.category)), label: 'Planned for each category' } : undefined },
   ];
+
+  // What a card holds more of than fits is in tabs; the lists scroll.
+  const tabs = {
+    overview: overviewTabs({ summary, money, onAdd: () => setEditing('new'), empty: !items.length }),
+    spending: spendingTabs({ summary, money }),
+    payments: paymentTabs({ items, summary, money, pick: paymentPick.table }),
+  }[view];
 
   return (
     <Page
@@ -139,13 +152,12 @@ export default function AdminBudget() {
           breadcrumb="Budget"
         />
       )}
-      compact={false}
-      summary={<AdminSummaryCards variant="plain" countUp cards={cards} columns={4} />}
-      panel={{ id: 'budget', title: 'Budget', icon: Wallet, items: VIEWS, activeId: view, onChange: setView }}
+      figures={<AdminSummaryCards variant="plain" countUp cards={cards} columns={4} />}
+      card={{ tabs }}
+      panel={{ id: 'budget', title: 'Budget', icon: Wallet, namesOnly: true, items: VIEWS, activeId: view, onChange: setView }}
     >
       <BudgetAlerts conflicts={conflicts} credits={credits} items={items} money={money} />
-      {view === 'overview' && <Overview summary={summary} money={money} onAdd={() => setEditing('new')} empty={!items.length} />}
-      {view === 'spending' && <Spending summary={summary} money={money} />}
+      {view === 'spending' && !tabs.length && <EmptyState icon={PieChart} message="Nothing to show yet. Add your costs to see where the money goes." />}
       {view === 'items' && (
         <Items
           items={items}
@@ -156,7 +168,6 @@ export default function AdminBudget() {
           onAdd={() => setEditing('new')}
         />
       )}
-      {view === 'payments' && <Payments items={items} summary={summary} money={money} pick={paymentPick.table} />}
       {view === 'documents' && <DocumentInbox pickedId={doc?.id} onPick={setDoc} openId={openDoc} onOpen={setOpenDoc} />}
 
       <LineDialog item={items.find((i) => i.id === details)} money={money} deletePayment={deletePayment} onClose={() => setDetails(null)} />
@@ -175,27 +186,34 @@ export default function AdminBudget() {
 }
 
 /** What to know now, and paid against planned against the budget. */
-function Overview({ summary, money, onAdd, empty }) {
+function overviewTabs({ summary, money, onAdd, empty }) {
   const { totals } = summary;
-
-  return (
-    <>
-      {!empty && (
-        <Block title="Where You Stand">
-          <Meter
-            label="Budget"
-            total={totals.budget ?? undefined}
-            rest={totals.budget !== null ? 'Left' : undefined}
-            format={money}
-            parts={[
-              { label: 'Paid', value: totals.paid, tone: 'ok' },
-              { label: 'Still to pay', value: Math.max(0, totals.committed - totals.paid), tone: 'wait' },
-            ]}
-          />
-        </Block>
-      )}
-      <Block title="Insights">
-        <ul className="divide-y divide-tone-100">
+  const warning = summary.insights.find((i) => i.tone === 'warning');
+  const stand = {
+    id: 'stand',
+    label: 'Where you stand',
+    content: (
+      <>
+        <Meter
+          label="Budget"
+          total={totals.budget ?? undefined}
+          rest={totals.budget !== null ? 'Left' : undefined}
+          format={money}
+          parts={[
+            { label: 'Paid', value: totals.paid, tone: 'ok' },
+            { label: 'Still to pay', value: Math.max(0, totals.committed - totals.paid), tone: 'wait' },
+          ]}
+        />
+        {warning && <p className="mt-5 flex gap-2 text-sm text-body"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" /><span><strong>{warning.title}.</strong> {warning.text}</span></p>}
+      </>
+    ),
+  };
+  const insights = {
+    id: 'insights',
+    label: 'Insights',
+    content: (
+      <>
+        <ul className="-my-3 divide-y divide-tone-100">
           {summary.insights.map((insight) => {
             const tone = TONES[insight.tone] || TONES.info;
             return (
@@ -209,56 +227,65 @@ function Overview({ summary, money, onAdd, empty }) {
             );
           })}
         </ul>
-        {empty && <Button edit icon={Plus} variant="secondary" className="mt-4" onClick={onAdd}>Add your first cost</Button>}
-      </Block>
-    </>
+        {empty && <Button edit icon={Plus} variant="secondary" className="mt-6" onClick={onAdd}>Add your first cost</Button>}
+      </>
+    ),
+  };
+  return empty ? [insights] : [stand, insights];
+}
+
+/** A chart that takes the room the card has, and no less than it can be read at. */
+function RoomyChart({ least, children }) {
+  return (
+    <div className="h-72 fit:h-full" style={{ minHeight: least }}>
+      <ResponsiveContainer width="100%" height="100%">{children}</ResponsiveContainer>
+    </div>
   );
 }
 
 /** The charts: planned and paid by category, and what was paid each month. */
-function Spending({ summary, money }) {
+function spendingTabs({ summary, money }) {
   const chartData = summary.by_category.map((c) => ({ name: categoryLabel(c.category), Planned: c.cost, Paid: c.paid }));
   const monthly = summary.monthly.map((m) => ({ month: monthLabel(m.month), 'Paid that month': m.paid, 'Paid so far': m.cumulative }));
   const thousands = (v) => `${Math.round(v / 1000)}k`;
   const legend = (value) => <span className="text-sm text-tone-600">{value}</span>;
 
-  if (!chartData.length && !monthly.length) return <EmptyState icon={PieChart} message="Nothing to show yet. Add your costs to see where the money goes." />;
-  return (
-    <>
-      {chartData.length > 0 && (
-        <Block title="By Category">
-          <p className="mb-4 text-sm text-tone-500">Planned is the agreed price where you have one, otherwise your estimate.</p>
-          <ResponsiveContainer width="100%" height={Math.max(240, chartData.length * 44)}>
-            <BarChart data={chartData} layout="vertical" margin={{ left: 8, right: 16 }}>
-              <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke={GRID} />
-              <XAxis type="number" {...AXIS} tickFormatter={thousands} />
-              <YAxis type="category" dataKey="name" width={150} {...AXIS} />
-              <Tooltip {...TOOLTIP} formatter={(v) => money(v)} cursor={{ fill: 'rgba(166, 123, 91, 0.06)' }} />
-              <Legend formatter={legend} />
-              <Bar dataKey="Planned" fill="#C8A68E" radius={[0, 4, 4, 0]} />
-              <Bar dataKey="Paid" fill="#8B9A7D" radius={[0, 4, 4, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </Block>
-      )}
-      {monthly.length > 0 && (
-        <Block title="Over Time">
-          <p className="mb-4 text-sm text-tone-500">What you paid each month, and the running total.</p>
-          <ResponsiveContainer width="100%" height={280}>
-            <AreaChart data={monthly} margin={{ left: 8, right: 16 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke={GRID} />
-              <XAxis dataKey="month" {...AXIS} />
-              <YAxis {...AXIS} tickFormatter={thousands} />
-              <Tooltip {...TOOLTIP} formatter={(v) => money(v)} />
-              <Legend formatter={legend} />
-              <Area type="monotone" dataKey="Paid so far" stroke="#A67B5B" fill="#C8A68E" fillOpacity={0.35} />
-              <Area type="monotone" dataKey="Paid that month" stroke="#7C8B6A" fill="#8B9A7D" fillOpacity={0.4} />
-            </AreaChart>
-          </ResponsiveContainer>
-        </Block>
-      )}
-    </>
-  );
+  return [
+    chartData.length > 0 && {
+      id: 'category',
+      label: 'By category',
+      content: (
+        <RoomyChart least={Math.max(150, chartData.length * 30)}>
+          <BarChart data={chartData} layout="vertical" margin={{ left: 8, right: 16 }}>
+            <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke={GRID} />
+            <XAxis type="number" {...AXIS} tickFormatter={thousands} />
+            <YAxis type="category" dataKey="name" width={150} {...AXIS} />
+            <Tooltip {...TOOLTIP} formatter={(v) => money(v)} cursor={{ fill: 'rgba(166, 123, 91, 0.06)' }} />
+            <Legend formatter={legend} />
+            <Bar dataKey="Planned" fill="#C8A68E" radius={[0, 4, 4, 0]} />
+            <Bar dataKey="Paid" fill="#8B9A7D" radius={[0, 4, 4, 0]} />
+          </BarChart>
+        </RoomyChart>
+      ),
+    },
+    monthly.length > 0 && {
+      id: 'time',
+      label: 'Over time',
+      content: (
+        <RoomyChart least={150}>
+          <AreaChart data={monthly} margin={{ left: 8, right: 16 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke={GRID} />
+            <XAxis dataKey="month" {...AXIS} />
+            <YAxis {...AXIS} tickFormatter={thousands} />
+            <Tooltip {...TOOLTIP} formatter={(v) => money(v)} />
+            <Legend formatter={legend} />
+            <Area type="monotone" dataKey="Paid so far" stroke="#A67B5B" fill="#C8A68E" fillOpacity={0.35} />
+            <Area type="monotone" dataKey="Paid that month" stroke="#7C8B6A" fill="#8B9A7D" fillOpacity={0.4} />
+          </AreaChart>
+        </RoomyChart>
+      ),
+    },
+  ].filter(Boolean);
 }
 
 /** Every budget line, by category. Pick one for its actions; its details open in a dialog. */
@@ -365,10 +392,11 @@ function LineDialog({ item, money, deletePayment, onClose }) {
   );
 }
 
-function Payments({ items, summary, money, pick }) {
+/** What is overdue, what comes next, and everything paid so far. */
+function paymentTabs({ items, summary, money, pick }) {
   const all = items.flatMap((i) => i.payments.map((p) => ({ ...p, item: i.name }))).sort((a, b) => b.paid_on.localeCompare(a.paid_on));
   const list = (rows, tone) => (
-    <ul className="divide-y divide-tone-100">
+    <ul className="-my-3 divide-y divide-tone-100">
       {rows.map((r) => (
         <li key={r.id} className="flex flex-wrap items-center justify-between gap-x-3 py-2.5 text-sm">
           <span><span className="font-semibold text-ink">{r.name}</span>{r.vendor ? <span className="text-tone-500"> · {r.vendor}</span> : null}</span>
@@ -378,31 +406,33 @@ function Payments({ items, summary, money, pick }) {
     </ul>
   );
 
-  return (
-    <>
-      {summary.overdue.length > 0 && <Block title="Overdue">{list(summary.overdue, 'font-medium text-red-600')}</Block>}
-      <Block title="Due in the Next 30 Days">
-        {summary.upcoming.length ? list(summary.upcoming, 'text-body') : <p className="text-sm text-tone-500">Nothing due. Add due dates to your budget lines to see what’s coming.</p>}
-      </Block>
-      <Block title="Every Payment">
-        {all.length === 0 ? <p className="text-sm text-tone-500">No payments recorded yet.</p> : (
-          <ul className="divide-y divide-tone-100">
-            {all.map((p) => (
-              <PickRow
-                key={p.id}
-                title={p.item}
-                picked={pick.selectedId === p.id}
-                onPick={() => pick.onSelect(pick.selectedId === p.id ? null : p.id)}
-                trailing={<span className="font-semibold text-ink">{money(p.amount)}</span>}
-              >
-                <p className="text-sm text-tone-500">{formatDay(p.paid_on)} · {PAYMENT_METHODS[p.method] || p.method}{p.reference ? ` · ${p.reference}` : ''}</p>
-              </PickRow>
-            ))}
-          </ul>
-        )}
-      </Block>
-    </>
-  );
+  return [
+    summary.overdue.length > 0 && { id: 'overdue', label: 'Overdue', content: list(summary.overdue, 'font-medium text-red-600') },
+    {
+      id: 'soon',
+      label: 'Next 30 days',
+      content: summary.upcoming.length ? list(summary.upcoming, 'text-body') : <p className="text-sm text-tone-500">Nothing due. Add due dates to your budget lines to see what’s coming.</p>,
+    },
+    {
+      id: 'every',
+      label: 'Every payment',
+      content: all.length === 0 ? <p className="text-sm text-tone-500">No payments recorded yet.</p> : (
+        <ul className="-my-3 divide-y divide-tone-100">
+          {all.map((p) => (
+            <PickRow
+              key={p.id}
+              title={p.item}
+              picked={pick.selectedId === p.id}
+              onPick={() => pick.onSelect(pick.selectedId === p.id ? null : p.id)}
+              trailing={<span className="font-semibold text-ink">{money(p.amount)}</span>}
+            >
+              <p className="text-sm text-tone-500">{formatDay(p.paid_on)} · {PAYMENT_METHODS[p.method] || p.method}{p.reference ? ` · ${p.reference}` : ''}</p>
+            </PickRow>
+          ))}
+        </ul>
+      ),
+    },
+  ].filter(Boolean);
 }
 
 const EMPTY_ITEM = { name: '', category: 'venue', vendor: '', vendor_phone: '', estimated: '', actual: '', due_date: '', notes: '' };

@@ -160,6 +160,7 @@ export default function AdminEmails() {
             },
       ]}
       panel={{
+        namesOnly: true,
         id: 'emails',
         title: 'Emails',
         icon: Mail,

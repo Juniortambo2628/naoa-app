@@ -9,7 +9,7 @@ import {
 
 import { ArtCard, Badge, Meter, Spinner } from '@okjt/ui';
 import { AdminPageHero, AdminSummaryCards, EmptyState, QueryError, DashboardShell } from '@okjt/dashboard';
-import Page, { Block } from '../../components/admin/Page';
+import Page from '../../components/admin/Page';
 import RsvpProgressBar from '../../components/admin/RsvpProgressBar';
 
 import { useAuth } from '../../context/AuthContext';
@@ -174,32 +174,49 @@ function DashboardOverview() {
     { label: 'Confirmed', value: value(stats.confirmed), hint: 'Expected headcount', chart: chart(weeks.confirmed), contrast: true, onClick: () => navigate(guestListLink({ status: 'confirmed' })) },
     { label: 'Invited', value: value(stats.total), hint: `${stats.plusOnes} plus-ones`, chart: chart(weeks.invited), onClick: () => navigate(guestListLink({ status: 'all' })) },
     { label: 'Awaiting reply', value: value(stats.pending), hint: `${percent(stats.responded, stats.total)} have replied`, chart: chart(weeks.replies, 'bars') && { ...chart(weeks.replies, 'bars'), label: 'Replies each week' }, onClick: () => navigate(guestListLink({ status: 'pending' })) },
-    { label: 'Gifts reserved', value: giftStats ? giftStats.claimed_gifts ?? 0 : '—', hint: giftStats?.total_gifts ? `of ${giftStats.total_gifts} gifts` : 'Registry', onClick: () => navigate('/admin/dashboard/gifts') },
+    { label: 'Gifts reserved', value: giftStats ? giftStats.claimed_gifts ?? 0 : '—', hint: giftStats?.total_gifts ? `of ${giftStats.total_gifts} gifts` : 'Registry', chart: giftStats?.reserved_at?.length ? { values: weeklyTotals(giftStats.reserved_at, (at) => at), labels: ['7 wks ago', 'Now'] } : undefined, onClick: () => navigate('/admin/dashboard/gifts') },
   ];
 
   const sections = [
     {
       id: 'glance', label: 'At a glance', title: 'At a Glance', icon: LayoutDashboard,
-      render: () => (
-        <>
-          <ArtCard
-            drift
-            style={BIG_DAY_INKS}
-            className="mb-6 !min-h-[11rem]"
-            eyebrow="The big day"
-            title={bigDay || 'No date yet'}
-            text={bigDay
-              ? [formatDay(countdown.date, { weekday: 'long', month: 'long' }), venue].filter(Boolean).join(' · ')
-              : 'Set the wedding date in Settings to see the countdown.'}
-          />
-          <Block title="RSVP Progress" actions={<span className="text-sm text-tone-500">{value(stats.responded)} of {value(stats.total)} replied</span>}>
-            {loading ? <EmptyState loading rows={1} /> : <RsvpProgressBar stats={stats} />}
-          </Block>
-          <Block title="Budget" actions={seeAll('/admin/dashboard/budget', 'Open budget')}>
-            <BudgetGlance budget={budget} />
-          </Block>
-        </>
-      ),
+      tabs: [
+        {
+          id: 'day',
+          label: 'The big day',
+          content: (
+            <ArtCard
+              drift
+              style={BIG_DAY_INKS}
+              className="!min-h-[8rem] fit:!min-h-full"
+              title={bigDay || 'No date yet'}
+              text={bigDay
+                ? [formatDay(countdown.date, { weekday: 'long', month: 'long' }), venue].filter(Boolean).join(' · ')
+                : 'Set the wedding date in Settings to see the countdown.'}
+            />
+          ),
+        },
+        {
+          id: 'replies',
+          label: 'RSVPs',
+          content: (
+            <>
+              <p className="mb-3 text-sm text-body">{value(stats.responded)} of {value(stats.total)} replied</p>
+              {loading ? <EmptyState loading rows={1} /> : <RsvpProgressBar stats={stats} />}
+            </>
+          ),
+        },
+        {
+          id: 'budget',
+          label: 'Budget',
+          content: (
+            <>
+              <BudgetGlance budget={budget} />
+              <p className="mt-4">{seeAll('/admin/dashboard/budget', 'Open budget')}</p>
+            </>
+          ),
+        },
+      ],
     },
     {
       id: 'attention', label: 'Needs attention', title: 'Needs Attention', icon: AlertCircle, count: todos.length || undefined,
