@@ -23,6 +23,7 @@ import { getChosenDate, getWeddingInfo } from '../../utils/weddingInfo';
 import { WEDDING_DEFAULTS } from '../../utils/weddingDefaults';
 import { weddingSlug } from '../../utils/wedding';
 import { formatDay } from '@okjt/ui/helpers';
+import useContrastPanel from '../../hooks/useContrastPanel';
 
 // Admin sub-pages are lazy-loaded so each becomes its own chunk, keeping the
 // initial admin bundle small instead of shipping every screen at once.
@@ -304,6 +305,7 @@ export default function AdminDashboard() {
   const { isAuthenticated, loading, weddings, signedOut } = useAuth();
   // The phone toolbar: the kit's glass bar (Naoa's key, so phones that went solid stay solid).
   useGlassToolbar({ storageKey: 'naoa-toolbar-solid' });
+  useContrastPanel();
   const navigate = useNavigate();
   const slug = weddingSlug();
   const member = weddings.some((w) => w.slug === slug);
