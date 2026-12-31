@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-hot-toast';
-import { Button, Modal } from '@okjt/ui';
+import { Button, Modal, confirmAction } from '@okjt/ui';
 import { Check, ImagePlus, Loader2, RotateCcw, Search, Trash2 } from 'lucide-react';
 import { consoleService } from '../../services/api';
 import { PHOTOS, photoUrl } from '../../config/marketing';
@@ -160,7 +160,7 @@ function UploadCard({ upload, onChanged }) {
     try { await consoleService.updateSiteMedia(upload.ref.slice(7), { alt }); onChanged(); } catch (err) { toast.error(errorText(err)); }
   };
   const remove = async () => {
-    if (!window.confirm('Delete this picture? This can’t be undone.')) return;
+    if (!await confirmAction({ title: 'Delete this picture?', message: 'This can’t be undone.', confirmLabel: 'Delete', tone: 'danger' })) return;
     try { await consoleService.deleteSiteMedia(upload.ref.slice(7)); toast.success('Deleted'); onChanged(); } catch (err) { toast.error(errorText(err)); }
   };
   return (
