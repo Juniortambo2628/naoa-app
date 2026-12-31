@@ -32,11 +32,11 @@ async function scrollBy(page, dy) {
 test.describe('Phase 5 – dashboard colour', () => {
   test.beforeEach(async ({ page }) => { await loginAsAdmin(page); });
 
-  test('the main action is filled ink, the sidebar ink too', async ({ page }) => {
+  test('the main action is filled ink, the sidebar glass like the cards', async ({ page }) => {
     await navigateToAdminPage(page, '/admin/dashboard/team');
     const primary = toolbar(page).getByRole('button', { name: /Add to the team/ });
     await expect(primary).toHaveCSS('background-color', 'rgb(43, 34, 28)');
-    await expect(page.locator('.admin-sidebar')).toHaveCSS('background-image', /rgb\(43, 34, 28\)/);
+    await expect(page.locator('.admin-sidebar')).toHaveCSS('background-color', 'rgba(255, 255, 255, 0.58)');
   });
 
   test('calendar - viewport screenshot', async ({ page }) => {
