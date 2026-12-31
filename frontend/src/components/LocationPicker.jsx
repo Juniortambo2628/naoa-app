@@ -190,7 +190,7 @@ export default function LocationPicker({ lat, lng, onChange }) {
       </div>
 
       {/* Map */}
-      <div className="rounded-xl overflow-hidden border border-stone-200" style={{ height: 280 }}>
+      <div className="rounded-xl overflow-hidden border border-stone-200" style={{ height: 220 }}>
         <MapContainer
           center={position}
           zoom={14}
