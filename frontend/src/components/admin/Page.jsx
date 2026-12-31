@@ -1,7 +1,6 @@
-import { useState } from 'react';
 import { Check } from 'lucide-react';
 import { AdminPageLayout, AdminSectionCard } from '@okjt/dashboard';
-import { SegmentedControl, labelCase } from '@okjt/ui';
+import { labelCase } from '@okjt/ui';
 
 /**
  * A dashboard page (Kevin, 23 December 2026: Mkreativity's arrangement): the
@@ -25,42 +24,24 @@ import { SegmentedControl, labelCase } from '@okjt/ui';
  *                                 for a list), bodyClassName }; false leaves the content without a card
  */
 export default function Page({ title, card = {}, panel, selection, sections, figures, children, ...rest }) {
-  const [tabOf, setTabOf] = useState({}); // which tab each card is on
-  const tabbed = (id, name, tabs) => {
-    const tab = tabs.find((t) => t.id === tabOf[id]) || tabs[0];
-    return {
-      actions: tabs.length > 1 && (
-        <SegmentedControl
-          size="sm"
-          aria-label={name}
-          options={tabs.map((t) => ({ value: t.id, label: labelCase(t.label) }))}
-          value={tab.id}
-          onChange={(next) => setTabOf((now) => ({ ...now, [id]: next }))}
-        />
-      ),
-      content: tab.content,
-    };
-  };
   const chosen = panel?.items?.find((item) => item.id === panel.activeId);
   // A picked row with nothing to do leaves the page's own actions on the bar.
   const picked = selection?.actions.some((a) => !a.hidden) ? selection : null;
   const name = card.title || labelCase(chosen?.label || title || '');
-  const parts = card.tabs?.length ? tabbed(panel?.activeId || 'card', name, card.tabs) : null;
-  const shown = sections?.map(({ tabs, ...section }) => (tabs ? { ...section, ...tabbed(section.id, section.title || section.label, tabs) } : section));
   return (
-    <AdminPageLayout panel={panel?.namesOnly ? { ...panel, items: panel.items.map(({ description: _, ...item }) => ({ ...item, nameOnly: true })) } : panel} selection={picked} sections={shown} {...rest} fill={!sections && card !== false}>
+    <AdminPageLayout panel={panel?.namesOnly ? { ...panel, items: panel.items.map(({ description: _, ...item }) => ({ ...item, nameOnly: true })) } : panel} selection={picked} sections={sections} {...rest} fill={!sections && card !== false}>
       {figures && !sections && <div className="fit:shrink-0">{figures}</div>}
       {sections || card === false ? children : (
         <AdminSectionCard
-          key={parts ? panel?.activeId : undefined}
+          key={card.tabs ? panel?.activeId : undefined}
           title={name}
           description={card.description ?? (panel?.namesOnly && !figures ? chosen?.description : undefined)}
-          actions={parts?.actions || card.actions}
+          actions={card.actions}
+          tabs={card.tabs}
           footer={card.footer}
           flush={card.flush}
           bodyClassName={card.bodyClassName}
         >
-          {parts?.content}
           {children}
         </AdminSectionCard>
       )}

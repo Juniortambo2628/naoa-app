@@ -74,6 +74,7 @@ A guest who hasn't answered can ask, under the RSVP form, for one reminder: they
 - [x] On by default, as Kevin asked: the dashboard's and the budget's figures are cards with charts (`weeklyTotals` in `utils/guests.js`), one of them in the opposite colours; the big day is an art card; budgets are the kit's `Meter`; choices slide; cards have the soft shadow
 - [x] Cards show one part at a time (`tabs` on `Page` and its sections), the budget's figures sit above its card, and the side panel is in the opposite colours with a drawing on it and on dialogs
 - [x] Kit 0.70 has all of this by itself, so Naoa's own `useContrastPanel`, `panel-look.css`, `cards: 'soft'`, `sliding`, `countUp`, `drift` and `.okjt-panel` rule are gone. Kept in `index.css`: the `.okjt-contrast` colours, and the rule that makes the panel solid on the glass (a kit candidate). One thing looks different: the list and grid switch on the floating bar slides in one track, so the bar is 4 px taller (its two visual baselines were made again)
+- [x] Kit 0.71 has the tabs on cards too (Kevin, 31 December 2026: "move them onto the kit"), so `Page` hands `tabs` to the kit and its own switch is gone. The dashboard looks the same
 
 ## The invitation designer (30 December 2026)
 
