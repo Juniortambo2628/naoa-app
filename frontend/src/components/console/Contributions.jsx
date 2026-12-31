@@ -42,7 +42,7 @@ function Row({ c, onModerate, busy }) {
   const [note, setNote] = useState('');
   const act = (status) => onModerate(c.id, status, note).then(() => setNote(''));
   return (
-    <li className="px-4 py-4">
+    <li className="py-4">
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <span className={`rounded-full px-2 py-0.5 font-medium ${STATUS_STYLE[c.status]}`}>{STATUS_LABEL[c.status] ?? c.status}</span>
         <span className="font-medium text-body">{placeOf(c)}</span>
@@ -131,7 +131,7 @@ export default function Contributions() {
           <input aria-label="Search notes" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder="Search notes" className="rounded-full border border-line py-1.5 pl-8 pr-3 text-sm" />
         </label>
       </div>
-      <ul className="mt-4 divide-y divide-tint rounded-2xl border border-line bg-white">
+      <ul className="mt-4 divide-y divide-tint">
         {results.data.map((c) => <Row key={c.id} c={c} onModerate={moderate} busy={busy} />)}
         {results.data.length === 0 && <li className="px-4 py-6 text-center text-sm text-muted">Nothing here</li>}
       </ul>

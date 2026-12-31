@@ -1,7 +1,8 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import AuthContext from '../../context/AuthContext'
+import { ConfirmHost } from '@okjt/ui'
 import Team from './Team'
 
 const team = {
@@ -25,7 +26,7 @@ vi.mock('../../services/api', () => ({
 const renderTeam = () => render(
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
     <AuthContext.Provider value={{ isAuthenticated: true, loading: false }}>
-      <MemoryRouter><Team /></MemoryRouter>
+      <MemoryRouter><ConfirmHost /><Team /></MemoryRouter>
     </AuthContext.Provider>
   </QueryClientProvider>,
 )
@@ -53,5 +54,15 @@ describe('Team', () => {
     await waitFor(() => expect(teamService.invite).toHaveBeenCalledWith({
       name: 'Baraka', email: 'baraka@events.example', wedding_role: 'editor', all_weddings: false, wedding_ids: [1],
     }))
+  })
+
+  it('asks before removing someone', async () => {
+    const { teamService } = await import('../../services/api')
+    renderTeam()
+    fireEvent.click(await screen.findByRole('button', { name: 'Remove' }))
+    const ask = await screen.findByRole('alertdialog', { name: 'Remove Imani from your team?' })
+    expect(teamService.remove).not.toHaveBeenCalled()
+    fireEvent.click(within(ask).getByRole('button', { name: 'Remove' }))
+    await waitFor(() => expect(teamService.remove).toHaveBeenCalledWith(2))
   })
 })
