@@ -59,6 +59,8 @@ return [
             'api/storefronts/*',
             // Safaricom's STK Push results (Level 1, gated): no wedding header, no sign-in.
             'api/daraja/*',
+            // A page that broke, sent without headers as it closes.
+            'api/client-errors',
         ],
     ],
 
@@ -162,6 +164,14 @@ return [
     'console' => [
         'statuses' => ['active', 'suspended', 'archived'],
         'audit_model' => App\Models\ConsoleAuditLog::class,
+    ],
+
+    // Browser errors (storage/logs/client-errors-*.log, 7 days). Nothing is kept
+    // from the pages emailed links and Google open. The same pages are named in
+    // frontend/src/utils/errorReports.js.
+    'client_errors' => [
+        'skip_paths' => ['verify-email', 'accept-invite', 'auth/google', 'w/-/admin/accept-invite'],
+        'channel' => 'okjt_client',
     ],
 
     // Backups: Naoa's BackupService (config/backups.php for off-site copies).
