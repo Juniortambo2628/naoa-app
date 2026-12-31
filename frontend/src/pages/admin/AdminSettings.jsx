@@ -6,7 +6,7 @@ import { useSettings, useUpdateSettings } from '../../hooks/useApiHooks';
 import { Save, RotateCcw, Shield, ShieldCheck, KeyRound, Copy, Settings, Info, Mail, Music, Globe, Lock, MapPin, Heart, MessageCircle, LayoutTemplate, Users, Megaphone, Plus, Trash2, Languages } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { Spinner, Button, confirmAction, notifyError, notifySuccess } from '@okjt/ui';
-import { useUnsavedChanges, UnsavedChangesStatus, AdminPageHero, AdminTextarea, AdminModal, EditableFieldset, useAdminAction, AdminInput } from '@okjt/dashboard';
+import { useUnsavedChanges, UnsavedChangesStatus, AdminPageHero, AdminTextarea, AdminModal, EditableFieldset, useAdminAction, AdminInput, FormGrid } from '@okjt/dashboard';
 
 import Page, { Block, PickRow } from '../../components/admin/Page';
 import LocationPicker from '../../components/LocationPicker';
@@ -442,9 +442,8 @@ export default function AdminSettings() {
 
             {/* Venue Location */}
             {activeSection.id === 'venue' && (
-            <div>
-              <div className="space-y-5">
-                <div className="grid grid-cols-1 @xl:grid-cols-2 gap-4">
+              <FormGrid columns={2}>
+                <div className="space-y-5">
                   <AdminInput
                     label="Venue Name"
                     type="text"
@@ -460,16 +459,15 @@ export default function AdminSettings() {
                     onChange={(e) => setSettings({ ...settings, venue_address: e.target.value })}
                   />
                 </div>
-                <div className="pt-5 border-t border-tone-200">
-                  <label className="block text-sm font-medium text-tone-600 mb-2">Map Coordinates</label>
+                <div>
+                  <p className="mb-2 text-sm font-medium text-tone-600">Where It Is on the Map</p>
                   <LocationPicker
                     lat={settings.venue_lat}
                     lng={settings.venue_lng}
                     onChange={(lat, lng) => setSettings({ ...settings, venue_lat: lat, venue_lng: lng })}
                   />
                 </div>
-              </div>
-            </div>
+              </FormGrid>
             )}
 
             {/* Security */}

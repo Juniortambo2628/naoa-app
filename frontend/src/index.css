@@ -478,21 +478,6 @@ textarea:focus-visible,
   scrollbar-width: none;
 }
 
-/* Admin sidebar scrollbar */
-.admin-sidebar ::-webkit-scrollbar {
-  width: 6px;
-}
-.admin-sidebar ::-webkit-scrollbar-track {
-  background: #2B221C;
-}
-.admin-sidebar ::-webkit-scrollbar-thumb {
-  background: #4A3F35;
-  border-radius: 3px;
-}
-.admin-sidebar ::-webkit-scrollbar-thumb:hover {
-  background: #6B5D52;
-}
-
 /* FAQ Answer Prose - Word wrap, bullet points, tables */
 .faq-answer-prose,
 .faq-answer-prose p,

@@ -4,6 +4,7 @@ import {
   LayoutDashboard, Users, Calendar, Gift, Image, Music, MessageSquare, HelpCircle,
   MailCheck, Armchair, Palette, FileText, Blocks, Inbox, ListTodo, Wallet,
   PieChart, UserCheck, Mail, FlaskConical, UsersRound, ClipboardList, CalendarDays, BedDouble, Store,
+  ClipboardCheck, Globe, MessagesSquare,
 } from 'lucide-react';
 import PublishBanner from './components/admin/PublishBanner';
 import HeaderAccountMenu from './components/admin/HeaderAccountMenu';
@@ -31,6 +32,7 @@ const NAV = [
   },
   {
     title: 'Planning',
+    icon: ClipboardCheck,
     items: [
       { path: '/admin/dashboard/tasks', icon: ListTodo, label: 'To-do list', id: 'sidebar-tasks', keywords: 'tasks checklist reminders' },
       { path: '/admin/dashboard/budget', icon: Wallet, label: 'Budget', id: 'sidebar-budget', keywords: 'money spending payments receipts' },
@@ -42,6 +44,7 @@ const NAV = [
   },
   {
     title: 'Guests',
+    icon: Users,
     items: [
       { path: '/admin/dashboard/guests', icon: Users, label: 'Guests', id: 'sidebar-guests', keywords: 'guest list invite import' },
       { path: '/admin/dashboard/rsvps', icon: MailCheck, label: 'RSVPs & Messages', id: 'sidebar-rsvps', keywords: 'replies attending messages whatsapp' },
@@ -52,6 +55,7 @@ const NAV = [
   },
   {
     title: 'Website',
+    icon: Globe,
     items: [
       { path: '/admin/dashboard/content', icon: FileText, label: 'CMS', id: 'sidebar-content', keywords: 'website words text translations languages' },
       { path: '/admin/dashboard/modules', icon: Blocks, label: 'Modules', id: 'sidebar-modules', keywords: 'website parts show hide' },
@@ -62,6 +66,7 @@ const NAV = [
   },
   {
     title: 'Engagement',
+    icon: MessagesSquare,
     items: [
       { path: '/admin/dashboard/songs', icon: Music, label: 'Song Requests', id: 'sidebar-songs', keywords: 'music playlist' },
       { path: '/admin/dashboard/guestbook', icon: MessageSquare, label: 'Write to Us', id: 'sidebar-guestbook', keywords: 'guestbook wishes messages' },
@@ -99,20 +104,17 @@ export const dashboard = {
     FloatingToolbar: { mainLabel: true },
   },
   shell: {
-    logo: { src: '/brand/naoa-logo-light.webp', alt: 'Naoa', to: '/' },
+    logo: { src: '/brand/naoa-logo-dark.webp', darkSrc: '/brand/naoa-logo-light.webp', alt: 'Naoa', to: '/' },
     nav: NAV,
     quickLinks: QUICK_LINKS,
     // Light and dark are in src/index.css ("The dashboard's look").
     background: 'var(--naoa-page) fixed',
-    // Ink with a subtle gradient (plan §5.2), matching the primary buttons.
-    sidebarBackground: 'linear-gradient(180deg, #2B221C 0%, #1F1813 100%)',
-    sidebarScrollbar: '#4A3F35 #2B221C',
+    // Glass like the cards, its groups folded (Kevin, 31 December 2026).
+    frame: 'glass',
+    navGroups: 'collapse',
+    collapsible: true,
     headerBackground: 'var(--naoa-header)',
     headerBorder: '1px solid var(--okjt-glass-line)',
-    // The sidebar is ink in both modes, so its colours don't follow the mode.
-    navActiveClass: 'bg-[#FBF8F5] text-[#2B221C]',
-    navIdleClass: 'text-white/75 hover:bg-white/10 hover:text-white',
-    badgeClass: 'bg-[#E8C9A8] text-[#4A3F35]',
     headerActions: ['online', 'share', 'history', 'tour', ModeToggle],
     Banner: PublishBanner,
     Notifications: NotificationsBell,

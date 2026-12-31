@@ -5,10 +5,11 @@ import { Link, Routes, Route, useNavigate } from 'react-router-dom';
 import { formatDistanceToNow } from 'date-fns';
 import {
   AlertCircle, LayoutDashboard, ListTodo, Users, ChevronRight, MessageSquare, PieChart, CheckCircle,
+  Armchair, Globe, Mail,
 } from 'lucide-react';
 
 import { ArtCard, Badge, Meter, Spinner } from '@okjt/ui';
-import { AdminPageHero, AdminSummaryCards, EmptyState, QueryError, DashboardShell } from '@okjt/dashboard';
+import { AdminPageHero, AdminSummaryCards, EmptyState, QuickActionCards, QueryError, DashboardShell } from '@okjt/dashboard';
 import Page from '../../components/admin/Page';
 import RsvpProgressBar from '../../components/admin/RsvpProgressBar';
 
@@ -177,6 +178,13 @@ function DashboardOverview() {
     { label: 'Gifts reserved', value: giftStats ? giftStats.claimed_gifts ?? 0 : '—', hint: giftStats?.total_gifts ? `of ${giftStats.total_gifts} gifts` : 'Registry', chart: giftStats?.reserved_at?.length ? { values: weeklyTotals(giftStats.reserved_at, (at) => at), labels: ['7 wks ago', 'Now'] } : undefined, onClick: () => navigate('/admin/dashboard/gifts') },
   ];
 
+  const quickActions = [
+    { label: 'Guest List', description: 'Add guests and send invitations', icon: Users, href: '/admin/dashboard/guests' },
+    { label: 'Invitation Designer', description: 'Design what your guests receive', icon: Mail, href: '/admin/dashboard/design' },
+    { label: 'Seating Plan', description: 'Decide who sits where', icon: Armchair, href: '/admin/dashboard/seating' },
+    { label: 'Your Website', description: 'Change its words and photos', icon: Globe, href: '/admin/dashboard/content' },
+  ];
+
   const sections = [
     {
       id: 'glance', label: 'At a glance', title: 'At a Glance', icon: LayoutDashboard,
@@ -214,6 +222,11 @@ function DashboardOverview() {
               <p className="mt-4">{seeAll('/admin/dashboard/budget', 'Open budget')}</p>
             </>
           ),
+        },
+        {
+          id: 'actions',
+          label: 'Quick actions',
+          content: <QuickActionCards actions={quickActions} />,
         },
       ],
     },
