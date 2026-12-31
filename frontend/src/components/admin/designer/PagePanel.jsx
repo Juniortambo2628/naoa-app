@@ -59,7 +59,7 @@ export default function PagePanel({ design, updateDesign }) {
   return (
     <div className="space-y-7">
       <Section title="Shape">
-        <SegmentedControl sliding fullWidth size="sm" aria-label="Orientation" options={SHAPES} value={design.orientation || 'portrait'} onChange={(value) => updateDesign('orientation', value)} />
+        <SegmentedControl fullWidth size="sm" aria-label="Orientation" options={SHAPES} value={design.orientation || 'portrait'} onChange={(value) => updateDesign('orientation', value)} />
       </Section>
 
       <Section title="Background">

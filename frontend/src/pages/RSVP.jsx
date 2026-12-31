@@ -456,7 +456,6 @@ export default function RSVP() {
                             </div>
                             
                             <SegmentedControl
-                                sliding
                                 aria-label="Would you like to dedicate a song to the couple?"
                                 fullWidth
                                 options={[

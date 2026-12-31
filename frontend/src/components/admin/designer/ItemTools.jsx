@@ -38,15 +38,15 @@ export function TextTools({ item, accentColor, onChange }) {
   const font = item.fontStyle || (item.textKey === 'title' ? 'cursive' : 'serif');
   return (
     <div className="space-y-4" role="group" aria-label="How these words look">
-      <SegmentedControl sliding fullWidth size="sm" aria-label="Font" options={FONTS} value={font} onChange={(fontStyle) => onChange({ fontStyle })} />
+      <SegmentedControl fullWidth size="sm" aria-label="Font" options={FONTS} value={font} onChange={(fontStyle) => onChange({ fontStyle })} />
       <SliderField label="Size" min={10} max={120} value={item.fontSize || 16} onChange={(fontSize) => onChange({ fontSize })} />
       <ColorField label="Colour" value={item.color || (item.textKey === 'title' ? accentColor : '#4b5563')} onChange={(color) => onChange({ color })} />
       <Row label="Across">
-        <SegmentedControl sliding size="sm" aria-label="Horizontal alignment" options={H_ALIGN} value={item.textAlign || 'center'} onChange={(textAlign) => onChange({ textAlign })} />
+        <SegmentedControl size="sm" aria-label="Horizontal alignment" options={H_ALIGN} value={item.textAlign || 'center'} onChange={(textAlign) => onChange({ textAlign })} />
       </Row>
       <MoreTools label="Spacing and Opacity">
         <Row label="Up and Down">
-          <SegmentedControl sliding size="sm" aria-label="Vertical alignment" options={V_ALIGN} value={item.verticalAlign || 'middle'} onChange={(verticalAlign) => onChange({ verticalAlign })} />
+          <SegmentedControl size="sm" aria-label="Vertical alignment" options={V_ALIGN} value={item.verticalAlign || 'middle'} onChange={(verticalAlign) => onChange({ verticalAlign })} />
         </Row>
         <SliderField label="Letter Spacing" max={10} value={item.letterSpacing || 0} onChange={(letterSpacing) => onChange({ letterSpacing })} />
         <SliderField label="Line Height" unit="" min={0.8} max={2} step={0.05} value={item.lineHeight || 1.1} onChange={(lineHeight) => onChange({ lineHeight })} />
