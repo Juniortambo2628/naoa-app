@@ -43,7 +43,7 @@ const PageNotFound = lazy(() => import('./pages/platform/PageNotFound'));
 
 import PublicLayout from './components/PublicLayout';
 import WeddingSiteGate from './components/WeddingSiteGate';
-import { Loader, MessageHost } from '@okjt/ui';
+import { ConfirmHost, Loader, MessageHost } from '@okjt/ui';
 import BrandFavicon from './components/BrandFavicon';
 import ColorModeScope from './components/ColorModeScope';
 import CookieConsent from './components/CookieConsent';
@@ -78,6 +78,7 @@ function PlatformApp() {
       <BrandFavicon />
       <ColorModeScope />
       <MessageHost />
+      <ConfirmHost />
       <Suspense fallback={<Loader />}>
         <Routes>
           <Route path="/" element={<Landing />} />

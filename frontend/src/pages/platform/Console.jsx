@@ -1,18 +1,31 @@
-import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useLayoutEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-hot-toast';
-import { ArrowLeft, Loader2, Lock, Search, X } from 'lucide-react';
+import { Archive, Building2, CreditCard, ExternalLink, Heart, Image, LayoutDashboard, Loader2, MessageSquare, Pause, Play, ScrollText, Store, Trash2, WalletCards } from 'lucide-react';
+import { AdminPageHero, AdminPagination, AdminRecordTable, useGlassToolbar, useRowSelection } from '@okjt/dashboard';
+import '@okjt/dashboard/toolbar-glass.css';
 import { useAuth } from '../../context/AuthContext';
 import { consoleService } from '../../services/api';
+import Page, { Block, PickRow, Tile } from '../../components/admin/Page';
 import SiteImages from '../../components/console/SiteImages';
 import Contributions from '../../components/console/Contributions';
 import Storefronts from '../../components/console/Storefronts';
-import { Button, Modal, labelCase } from '@okjt/ui';
+import { Badge, Button, Modal, labelCase } from '@okjt/ui';
 import { formatDay, formatDayTime } from '@okjt/ui/helpers';
 
-const TABS = [['overview', 'Overview'], ['accounts', 'Accounts'], ['weddings', 'Weddings'], ['payments', 'Payments'], ['site', 'Site images'], ['contributions', 'Community notes'], ['storefronts', 'Storefronts'], ['audit', 'Audit log']];
-const STATUS_STYLE = { active: 'bg-green-50 text-green-700', suspended: 'bg-amber-50 text-amber-700', archived: 'bg-tone-100 text-tone-600' };
+const TABS = [
+  { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+  { id: 'accounts', label: 'Accounts', icon: Building2 },
+  { id: 'weddings', label: 'Weddings', icon: Heart },
+  { id: 'payments', label: 'Payments', icon: CreditCard },
+  { id: 'site', label: 'Site Images', icon: Image },
+  { id: 'contributions', label: 'Community Notes', icon: MessageSquare },
+  { id: 'storefronts', label: 'Storefronts', icon: Store },
+  { id: 'audit', label: 'Audit Log', icon: ScrollText },
+];
+const STATUS_TONE = { active: 'ok', suspended: 'wait', success: 'ok', pending: 'wait', failed: 'risk' };
+const STATUS_FILTER = [['', 'All'], ['active', 'Active'], ['suspended', 'Suspended'], ['archived', 'Archived']].map(([id, label]) => ({ id, label }));
 const date = (iso) => formatDay(iso, { none: '—' });
 const dateTime = (iso) => formatDayTime(iso, { none: '—' });
 const PLAN_NAMES = { trial: 'Trial', free: 'Free', couple: 'Couple', planner: 'Planner' };
@@ -21,28 +34,25 @@ const planName = (id) => PLAN_NAMES[id] || id;
 const auditValue = (v) => (Array.isArray(v) ? v.join(', ') : v && typeof v === 'object' ? v.plan : v ?? 'default');
 const money = (obj = {}) => Object.entries(obj).map(([cur, n]) => `${cur} ${Number(n).toLocaleString()}`).join(' · ') || '—';
 
-function Badge({ status }) {
-  return <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLE[status] || 'bg-tone-100 text-tone-600'}`}>{status}</span>;
-}
+const StatusBadge = ({ status }) => <Badge tone={STATUS_TONE[status]}>{status}</Badge>;
 
-function Tile({ label, value, hint }) {
+/** A row's name with a quieter line under it. */
+function Named({ name, hint }) {
   return (
-    <div className="rounded-2xl border border-line bg-white p-4">
-      <div className="text-xs text-muted">{label}</div>
-      <div className="mt-1 text-2xl font-semibold">{value}</div>
-      {hint && <div className="mt-1 text-xs text-muted">{hint}</div>}
-    </div>
+    <>
+      <span className="block truncate">{name}</span>
+      <span className="block truncate text-xs font-normal text-muted">{hint}</span>
+    </>
   );
 }
 
-function Pager({ meta, page, setPage }) {
-  if (!meta || meta.last_page <= 1) return null;
+function Figure({ label, value, hint }) {
   return (
-    <div className="mt-3 flex items-center justify-end gap-3 text-sm">
-      <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)} className="rounded-full border border-line px-3 py-1 disabled:opacity-40">Previous</button>
-      <span className="text-muted">Page {meta.current_page} of {meta.last_page}</span>
-      <button type="button" disabled={page >= meta.last_page} onClick={() => setPage(page + 1)} className="rounded-full border border-line px-3 py-1 disabled:opacity-40">Next</button>
-    </div>
+    <Tile>
+      <div className="text-xs text-muted">{label}</div>
+      <div className="mt-1 text-2xl font-semibold">{value}</div>
+      {hint && <div className="mt-1 text-xs text-muted">{hint}</div>}
+    </Tile>
   );
 }
 
@@ -105,246 +115,174 @@ function Overview() {
   if (!data) return <Loading />;
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      <Tile label="Accounts" value={data.accounts} hint={Object.entries(data.accounts_by_type || {}).map(([t, n]) => `${n} ${t}`).join(' · ')} />
-      <Tile label="Weddings" value={data.weddings} hint={`${data.published} published · ${data.new_weddings_30d} new in 30 days`} />
-      <Tile label="Paying accounts" value={data.paying_accounts} hint={data.billing_enabled ? 'Billing on' : 'Billing off (trial)'} />
-      <Tile label="Revenue" value={money(data.revenue)} hint={`Last 30 days: ${money(data.revenue_30d)}`} />
+      <Figure label="Accounts" value={data.accounts} hint={Object.entries(data.accounts_by_type || {}).map(([t, n]) => `${n} ${t}`).join(' · ')} />
+      <Figure label="Weddings" value={data.weddings} hint={`${data.published} published · ${data.new_weddings_30d} new in 30 days`} />
+      <Figure label="Paying accounts" value={data.paying_accounts} hint={data.billing_enabled ? 'Billing on' : 'Billing off (trial)'} />
+      <Figure label="Revenue" value={money(data.revenue)} hint={`Last 30 days: ${money(data.revenue_30d)}`} />
       <div className="sm:col-span-2 lg:col-span-4 flex flex-wrap gap-2 text-sm">
-        {Object.entries(data.weddings_by_status || {}).map(([status, n]) => <span key={status} className="flex items-center gap-2"><Badge status={status} /> {n}</span>)}
+        {Object.entries(data.weddings_by_status || {}).map(([status, n]) => <span key={status} className="flex items-center gap-2"><StatusBadge status={status} /> {n}</span>)}
       </div>
     </div>
   );
 }
 
 function Loading() {
-  return <div className="flex items-center gap-2 py-8 text-muted"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</div>;
+  return <div className="flex items-center gap-2 px-5 py-8 text-muted"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</div>;
 }
 
-function SearchBox({ value, onChange, placeholder }) {
-  return (
-    <label className="relative block w-full sm:w-72">
-      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" />
-      <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder} className="w-full rounded-full border border-line bg-white py-2 pl-9 pr-3 text-sm" />
-    </label>
-  );
-}
+const None = ({ children }) => <div className="px-5 py-10 text-center text-sm text-muted">{children}</div>;
 
-function WeddingActions({ wedding, openDialog }) {
-  const setStatus = (status, title, text) => openDialog({
+/** What staff can do with a wedding: for the floating bar, and the account dialog's buttons. */
+function weddingActions(wedding, openDialog) {
+  const setStatus = (status, title, text) => () => openDialog({
     title, text, action: title,
     run: ({ reason }) => consoleService.setWeddingStatus(wedding.id, { status, reason }),
   });
-  return (
-    <div className="flex flex-wrap gap-2">
-      {wedding.status !== 'active' && <button type="button" className="text-xs font-semibold text-accent-strong" onClick={() => setStatus('active', 'Reactivate', 'Its people and guests can use it again.')}>Reactivate</button>}
-      {wedding.status === 'active' && <button type="button" className="text-xs font-semibold text-amber-700" onClick={() => setStatus('suspended', 'Suspend', 'Its people and its guests are locked out until it’s reactivated. Nothing is deleted.')}>Suspend</button>}
-      {wedding.status !== 'archived' && <button type="button" className="text-xs font-semibold text-tone-600" onClick={() => setStatus('archived', 'Archive', 'The site closes for good; the data stays until deleted.')}>Archive</button>}
-      <button
-        type="button"
-        className="text-xs font-semibold text-red-600"
-        onClick={() => openDialog({
-          title: 'Delete for good', danger: true, action: 'Delete wedding', confirmText: wedding.slug,
-          text: `Deletes ${wedding.name} — guests, content, photos and everyone’s access to it. This can’t be undone.`,
-          run: ({ reason, confirm }) => consoleService.deleteWedding(wedding.id, { reason, confirm }),
-        })}
-      >
-        Delete
-      </button>
-    </div>
-  );
+  return [
+    { id: 'reactivate', label: 'Reactivate', icon: Play, variant: 'secondary', hidden: wedding.status === 'active', onClick: setStatus('active', 'Reactivate', 'Its people and guests can use it again.') },
+    { id: 'suspend', label: 'Suspend', icon: Pause, hidden: wedding.status !== 'active', onClick: setStatus('suspended', 'Suspend', 'Its people and its guests are locked out until it’s reactivated. Nothing is deleted.') },
+    { id: 'archive', label: 'Archive', icon: Archive, hidden: wedding.status === 'archived', onClick: setStatus('archived', 'Archive', 'The site closes for good; the data stays until deleted.') },
+    {
+      id: 'delete', label: 'Delete', icon: Trash2, variant: 'danger',
+      onClick: () => openDialog({
+        title: 'Delete for good', danger: true, action: 'Delete wedding', confirmText: wedding.slug,
+        text: `Deletes ${wedding.name}: guests, content, photos and everyone’s access to it. This can’t be undone.`,
+        run: ({ reason, confirm }) => consoleService.deleteWedding(wedding.id, { reason, confirm }),
+      }),
+    },
+  ].filter((action) => !action.hidden);
 }
 
-function WeddingsTable({ rows, openDialog, showAccount = true }) {
-  return (
-    <div className="overflow-x-auto rounded-2xl border border-line bg-white">
-      <table className="w-full text-left text-sm">
-        <thead className="text-xs text-muted">
-          <tr>
-            <th className="px-4 py-3">Wedding</th>{showAccount && <th className="px-4 py-3">Account</th>}
-            <th className="px-4 py-3">Status</th><th className="px-4 py-3">Date</th>
-            <th className="px-4 py-3">Guests</th><th className="px-4 py-3">People</th><th className="px-4 py-3" />
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-tint">
-          {rows.map((w) => (
-            <tr key={w.id}>
-              <td className="px-4 py-3"><div className="font-medium">{w.name}</div><div className="text-xs text-muted">/w/{w.slug}{w.published ? '' : ' · not published'}</div></td>
-              {showAccount && <td className="px-4 py-3">{w.account?.name}</td>}
-              <td className="px-4 py-3"><Badge status={w.status} /></td>
-              <td className="whitespace-nowrap px-4 py-3">{date(w.event_date)}</td>
-              <td className="px-4 py-3">{w.counts.guests}</td>
-              <td className="px-4 py-3">{w.counts.collaborators}</td>
-              <td className="px-4 py-3"><WeddingActions wedding={w} openDialog={openDialog} /></td>
-            </tr>
-          ))}
-          {rows.length === 0 && <tr><td colSpan={7} className="px-4 py-6 text-center text-muted">No weddings</td></tr>}
-        </tbody>
-      </table>
+/** Changing a plan by hand; `account` needs its id and plan. */
+const planDialog = (account) => ({
+  title: 'Change plan', action: 'Save plan', initial: { plan: account.plan, expires_at: '' },
+  text: 'For a free upgrade, a correction or a refund. Paystack isn’t charged.',
+  fields: (extra, setExtra) => (
+    <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
+      <label className="block"><span>Plan</span>
+        <select value={extra.plan} onChange={(e) => setExtra({ ...extra, plan: e.target.value })} className="mt-1 w-full rounded-xl border border-line px-3 py-2">
+          <option value="free">Free</option><option value="couple">Couple</option><option value="planner">Planner</option>
+        </select>
+      </label>
+      <label className="block"><span>Until (optional)</span>
+        <input type="date" value={extra.expires_at} onChange={(e) => setExtra({ ...extra, expires_at: e.target.value })} className="mt-1 w-full rounded-xl border border-line px-3 py-2" />
+      </label>
     </div>
-  );
+  ),
+  run: ({ reason, plan, expires_at: expiresAt }) => consoleService.setPlan(account.id, { reason, plan, expires_at: expiresAt || null }),
+});
+
+/** One page of a console list, fetched while its section is open. `pageSize` is the API's, which doesn't send it. */
+function useConsoleList(name, load, params, on, pageSize = 25) {
+  const [page, setPage] = useState(1);
+  const { data } = useQuery({
+    queryKey: ['console', name, params, page],
+    queryFn: () => load({ ...params, page }).then((r) => r.data),
+    placeholderData: (prev) => prev,
+    enabled: on,
+  });
+  const footer = data?.meta?.last_page > 1
+    ? <AdminPagination currentPage={page} pageSize={pageSize} totalItems={data.meta.total} onPageChange={setPage} />
+    : undefined;
+  return { rows: data?.data, setPage, footer };
 }
 
-function Weddings({ openDialog }) {
+// Each section below gives the page its part: what's in the card, and its search, filters and picked row for the bar.
+
+function useAccounts(on, openDialog, openAccount) {
+  const [search, setSearch] = useState('');
+  const { rows, setPage, footer } = useConsoleList('accounts', consoleService.getAccounts, { search }, on);
+  const pick = useRowSelection(rows ?? [], (account) => ({
+    label: account.name,
+    actions: [
+      { id: 'open', label: 'Open Account', icon: ExternalLink, variant: 'secondary', onClick: () => openAccount(account.id) },
+      { id: 'plan', label: 'Change Plan', icon: WalletCards, onClick: () => openDialog(planDialog(account)) },
+    ],
+  }));
+  return {
+    card: { flush: true, footer },
+    search: { placeholder: 'Search name or owner email', value: search, onChange: (v) => { setSearch(v); setPage(1); } },
+    selection: pick.selection,
+    children: !rows ? <Loading /> : (
+      <AdminRecordTable
+        {...pick.table}
+        label="Accounts"
+        rows={rows}
+        details={false}
+        empty={<None>No accounts</None>}
+        columns={[
+          { id: 'name', label: 'Account', primary: true, render: (a) => <Named name={a.name} hint={a.owner_email} /> },
+          { id: 'plan', label: 'Plan', width: '9rem', phone: true, render: (a) => <Named name={planName(a.current_plan)} hint={a.plan_expires_at && `until ${date(a.plan_expires_at)}`} /> },
+          { id: 'type', label: 'Type', width: '7rem', render: (a) => labelCase(a.type) },
+          { id: 'weddings_count', label: 'Weddings', width: '7rem', align: 'right' },
+          { id: 'created_at', label: 'Since', width: '8rem', render: (a) => date(a.created_at) },
+        ]}
+      />
+    ),
+  };
+}
+
+function useWeddings(on, openDialog) {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
-  const [page, setPage] = useState(1);
-  const { data } = useQuery({
-    queryKey: ['console', 'weddings', search, status, page],
-    queryFn: () => consoleService.getWeddings({ search, status, page }).then((r) => r.data),
-    placeholderData: (prev) => prev,
-  });
-  return (
-    <div>
-      <div className="mb-3 flex flex-col gap-2 sm:flex-row">
-        <SearchBox value={search} onChange={(v) => { setSearch(v); setPage(1); }} placeholder="Search name or address" />
-        <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} aria-label="Status" className="rounded-full border border-line bg-white px-3 py-2 text-sm">
-          <option value="">All statuses</option><option value="active">Active</option><option value="suspended">Suspended</option><option value="archived">Archived</option>
-        </select>
-      </div>
-      {data ? <WeddingsTable rows={data.data} openDialog={openDialog} /> : <Loading />}
-      <Pager meta={data?.meta} page={page} setPage={setPage} />
-    </div>
-  );
-}
-
-function AccountDetail({ id, onClose, openDialog }) {
-  const { data } = useQuery({ queryKey: ['console', 'account', id], queryFn: () => consoleService.getAccount(id).then((r) => r.data) });
-  const changePlan = () => openDialog({
-    title: 'Change plan', action: 'Save plan', initial: { plan: data.plan, expires_at: '' },
-    text: 'For a free upgrade, a correction or a refund. Paystack isn’t charged.',
-    fields: (extra, setExtra) => (
-      <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
-        <label className="block"><span>Plan</span>
-          <select value={extra.plan} onChange={(e) => setExtra({ ...extra, plan: e.target.value })} className="mt-1 w-full rounded-xl border border-line px-3 py-2">
-            <option value="free">Free</option><option value="couple">Couple</option><option value="planner">Planner</option>
-          </select>
-        </label>
-        <label className="block"><span>Until (optional)</span>
-          <input type="date" value={extra.expires_at} onChange={(e) => setExtra({ ...extra, expires_at: e.target.value })} className="mt-1 w-full rounded-xl border border-line px-3 py-2" />
-        </label>
-      </div>
+  const { rows, setPage, footer } = useConsoleList('weddings', consoleService.getWeddings, { search, status }, on);
+  const pick = useRowSelection(rows ?? [], (wedding) => ({ label: wedding.name, actions: weddingActions(wedding, openDialog) }));
+  return {
+    card: { flush: true, footer },
+    search: { placeholder: 'Search name or address', value: search, onChange: (v) => { setSearch(v); setPage(1); } },
+    filters: { groups: [{ id: 'status', label: 'Status', value: status, options: STATUS_FILTER, onChange: (v) => { setStatus(v); setPage(1); } }] },
+    selection: pick.selection,
+    children: !rows ? <Loading /> : (
+      <AdminRecordTable
+        {...pick.table}
+        label="Weddings"
+        rows={rows}
+        detailTitle={(w) => w.name}
+        empty={<None>No weddings</None>}
+        columns={[
+          { id: 'name', label: 'Wedding', primary: true, render: (w) => <Named name={w.name} hint={`/w/${w.slug}${w.published ? '' : ' · not published'}`} />, detail: (w) => `/w/${w.slug}${w.published ? '' : ' (not published)'}` },
+          { id: 'status', label: 'Status', width: '8.5rem', phone: true, render: (w) => <StatusBadge status={w.status} /> },
+          { id: 'account', label: 'Account', width: '9rem', render: (w) => w.account?.name },
+          { id: 'event_date', label: 'Date', width: '7.5rem', render: (w) => date(w.event_date) },
+          { id: 'guests', label: 'Guests', width: '5.5rem', align: 'right', render: (w) => w.counts.guests },
+          { id: 'people', label: 'People', width: '5.5rem', align: 'right', render: (w) => w.counts.collaborators },
+        ]}
+      />
     ),
-    run: ({ reason, plan, expires_at: expiresAt }) => consoleService.setPlan(id, { reason, plan, expires_at: expiresAt || null }),
-  });
-
-  return (
-    <div className="fixed inset-0 z-40 flex justify-end bg-black/20" onClick={onClose}>
-      <aside className="h-full w-full max-w-2xl overflow-y-auto bg-paper p-6 shadow-xl" onClick={(e) => e.stopPropagation()} aria-label="Account">
-        <div className="flex items-start justify-between">
-          <div>
-            <div className="text-xs text-accent">{labelCase(data?.type)} Account</div>
-            <div className="text-2xl font-semibold">{data?.name || '…'}</div>
-          </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="text-muted"><X className="h-5 w-5" /></button>
-        </div>
-        {!data ? <Loading /> : (
-          <>
-            <div className="mt-4 rounded-2xl border border-line bg-white p-4 text-sm">
-              <div className="flex items-center justify-between">
-                <div>Plan <span className="font-semibold">{planName(data.current_plan)}</span>{data.plan_expires_at && <> until {date(data.plan_expires_at)}</>}</div>
-                <button type="button" onClick={changePlan} className="text-xs font-semibold text-accent-strong">Change plan</button>
-              </div>
-              <div className="mt-2 text-muted">Owners: {data.owners.map((o) => `${o.name} <${o.email}>`).join(', ') || '—'}</div>
-              <div className="text-muted">Created {date(data.created_at)}</div>
-            </div>
-            <div className="mt-6 font-semibold">Weddings</div>
-            <div className="mt-2"><WeddingsTable rows={data.weddings} openDialog={openDialog} showAccount={false} /></div>
-            <div className="mt-6 font-semibold">Payments</div>
-            <div className="mt-2 space-y-1 text-sm">
-              {data.payments.length === 0 && <div className="text-muted">None</div>}
-              {data.payments.map((p) => (
-                <div key={p.reference} className="flex justify-between rounded-xl bg-white px-3 py-2">
-                  <span>{date(p.paid_at || p.created_at)} · {p.plan_name}</span>
-                  <span>{p.currency} {p.amount.toLocaleString()} · <span className={p.status === 'success' ? 'text-green-700' : 'text-muted'}>{p.status}</span></span>
-                </div>
-              ))}
-            </div>
-          </>
-        )}
-      </aside>
-    </div>
-  );
+  };
 }
 
-function Accounts({ openDialog }) {
-  const [search, setSearch] = useState('');
-  const [page, setPage] = useState(1);
-  const [openId, setOpenId] = useState(null);
-  const { data } = useQuery({
-    queryKey: ['console', 'accounts', search, page],
-    queryFn: () => consoleService.getAccounts({ search, page }).then((r) => r.data),
-    placeholderData: (prev) => prev,
-  });
-  return (
-    <div>
-      <div className="mb-3"><SearchBox value={search} onChange={(v) => { setSearch(v); setPage(1); }} placeholder="Search name or owner email" /></div>
-      {!data ? <Loading /> : (
-        <div className="overflow-x-auto rounded-2xl border border-line bg-white">
-          <table className="w-full text-left text-sm">
-            <thead className="text-xs text-muted">
-              <tr><th className="px-4 py-3">Account</th><th className="px-4 py-3">Type</th><th className="px-4 py-3">Plan</th><th className="px-4 py-3">Weddings</th><th className="px-4 py-3">Since</th></tr>
-            </thead>
-            <tbody className="divide-y divide-tint">
-              {data.data.map((a) => (
-                <tr key={a.id} className="cursor-pointer hover:bg-paper" onClick={() => setOpenId(a.id)}>
-                  <td className="px-4 py-3"><div className="font-medium">{a.name}</div><div className="text-xs text-muted">{a.owner_email}</div></td>
-                  <td className="px-4 py-3">{a.type}</td>
-                  <td className="px-4 py-3">{planName(a.current_plan)}{a.plan_expires_at && <div className="text-xs text-muted">until {date(a.plan_expires_at)}</div>}</td>
-                  <td className="px-4 py-3">{a.weddings_count}</td>
-                  <td className="whitespace-nowrap px-4 py-3">{date(a.created_at)}</td>
-                </tr>
-              ))}
-              {data.data.length === 0 && <tr><td colSpan={5} className="px-4 py-6 text-center text-muted">No accounts</td></tr>}
-            </tbody>
-          </table>
-        </div>
-      )}
-      <Pager meta={data?.meta} page={page} setPage={setPage} />
-      {openId && <AccountDetail id={openId} onClose={() => setOpenId(null)} openDialog={openDialog} />}
-    </div>
-  );
+function usePayments(on) {
+  const { rows, footer } = useConsoleList('payments', consoleService.getPayments, {}, on);
+  return {
+    card: { flush: true, footer },
+    children: !rows ? <Loading /> : (
+      <AdminRecordTable
+        label="Payments"
+        rows={rows}
+        rowId={(p) => p.reference}
+        detailTitle={(p) => p.reference}
+        empty={<None>No payments</None>}
+        columns={[
+          { id: 'account', label: 'Account', primary: true, render: (p) => <Named name={p.account?.name ?? '—'} hint={dateTime(p.paid_at || p.created_at)} />, detail: (p) => p.account?.name },
+          { id: 'amount', label: 'Amount', width: '8rem', align: 'right', phone: true, render: (p) => `${p.currency} ${p.amount.toLocaleString()}` },
+          { id: 'plan_name', label: 'Plan', width: '7rem' },
+          { id: 'status', label: 'Status', width: '8.5rem', render: (p) => <StatusBadge status={p.status} /> },
+          { id: 'paid_at', label: 'Date', detailOnly: true, render: (p) => dateTime(p.paid_at || p.created_at) },
+        ]}
+      />
+    ),
+  };
 }
 
-function Payments() {
-  const [page, setPage] = useState(1);
-  const { data } = useQuery({ queryKey: ['console', 'payments', page], queryFn: () => consoleService.getPayments({ page }).then((r) => r.data), placeholderData: (p) => p });
-  if (!data) return <Loading />;
-  return (
-    <div>
-      <div className="overflow-x-auto rounded-2xl border border-line bg-white">
-        <table className="w-full text-left text-sm">
-          <thead className="text-xs text-muted">
-            <tr><th className="px-4 py-3">Date</th><th className="px-4 py-3">Account</th><th className="px-4 py-3">Plan</th><th className="px-4 py-3">Amount</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Reference</th></tr>
-          </thead>
-          <tbody className="divide-y divide-tint">
-            {data.data.map((p) => (
-              <tr key={p.reference}>
-                <td className="whitespace-nowrap px-4 py-3">{dateTime(p.paid_at || p.created_at)}</td>
-                <td className="px-4 py-3">{p.account?.name}</td>
-                <td className="px-4 py-3">{p.plan_name}</td>
-                <td className="whitespace-nowrap px-4 py-3">{p.currency} {p.amount.toLocaleString()}</td>
-                <td className="px-4 py-3">{p.status}</td>
-                <td className="px-4 py-3 font-mono text-xs text-muted">{p.reference}</td>
-              </tr>
-            ))}
-            {data.data.length === 0 && <tr><td colSpan={6} className="px-4 py-6 text-center text-muted">No payments</td></tr>}
-          </tbody>
-        </table>
-      </div>
-      <Pager meta={data.meta} page={page} setPage={setPage} />
-    </div>
-  );
-}
-
-function Audit() {
-  const [page, setPage] = useState(1);
-  const { data } = useQuery({ queryKey: ['console', 'audit', page], queryFn: () => consoleService.getAudit({ page }).then((r) => r.data), placeholderData: (p) => p });
-  if (!data) return <Loading />;
-  return (
-    <div>
-      <ul className="divide-y divide-tint rounded-2xl border border-line bg-white text-sm">
-        {data.data.map((log) => (
-          <li key={log.id} className="px-4 py-3">
+function useAudit(on) {
+  const { rows, footer } = useConsoleList('audit', consoleService.getAudit, {}, on, 50);
+  return {
+    card: { flush: true, footer },
+    children: !rows ? <Loading /> : (
+      <ul className="divide-y divide-tint text-sm">
+        {rows.map((log) => (
+          <li key={log.id} className="px-5 py-3">
             <div className="flex flex-wrap justify-between gap-2">
               <span><span className="font-medium">{log.action.replace('.', ' · ').replace('_', ' ')}</span> — {log.subject_label}</span>
               <span className="text-xs text-muted">{dateTime(log.at)}</span>
@@ -355,32 +293,100 @@ function Audit() {
             </div>
           </li>
         ))}
-        {data.data.length === 0 && <li className="px-4 py-6 text-center text-muted">Nothing yet</li>}
+        {rows.length === 0 && <li><None>Nothing yet</None></li>}
       </ul>
-      <Pager meta={data.meta} page={page} setPage={setPage} />
-    </div>
+    ),
+  };
+}
+
+/** An account's plan, owners, weddings and payments. Pick a wedding and its actions are the dialog's buttons. */
+function AccountDialog({ id, hidden, onClose, openDialog }) {
+  const { data } = useQuery({ queryKey: ['console', 'account', id], queryFn: () => consoleService.getAccount(id).then((r) => r.data) });
+  const [pickedId, setPickedId] = useState(null);
+  const picked = data?.weddings.find((w) => w.id === pickedId);
+  const actions = picked
+    ? weddingActions(picked, openDialog)
+    : [{ id: 'plan', label: 'Change Plan', icon: WalletCards, onClick: () => openDialog(planDialog(data)) }];
+  return (
+    <Modal
+      open={!hidden}
+      onClose={onClose}
+      sheet
+      maxWidth="2xl"
+      title={data?.name || 'Account'}
+      description={data && `${labelCase(data.type)} Account`}
+      footer={data && actions.map(({ id: key, label, ...action }) => <Button key={key} {...action}>{label}</Button>)}
+    >
+      {!data ? <Loading /> : (
+        <>
+          <Block>
+            <div className="text-sm">
+              <div>Plan <span className="font-semibold">{planName(data.current_plan)}</span>{data.plan_expires_at && <> until {date(data.plan_expires_at)}</>}</div>
+              <div className="mt-2 text-muted [overflow-wrap:anywhere]">Owners: {data.owners.map((o) => `${o.name} <${o.email}>`).join(', ') || '—'}</div>
+              <div className="text-muted">Created {date(data.created_at)}</div>
+            </div>
+          </Block>
+          <Block title="Weddings">
+            {data.weddings.length === 0 && <div className="text-sm text-muted">None</div>}
+            <ul className="divide-y divide-tone-100 text-sm">
+              {data.weddings.map((w) => (
+                <PickRow key={w.id} title={w.name} picked={w.id === pickedId} onPick={() => setPickedId(w.id === pickedId ? null : w.id)} trailing={<StatusBadge status={w.status} />}>
+                  <div className="text-xs text-muted">/w/{w.slug}{w.published ? '' : ' · not published'}</div>
+                  <div className="text-xs text-muted">{date(w.event_date)} · {w.counts.guests} guests · {w.counts.collaborators} people</div>
+                </PickRow>
+              ))}
+            </ul>
+          </Block>
+          <Block title="Payments">
+            {data.payments.length === 0 && <div className="text-sm text-muted">None</div>}
+            <ul className="divide-y divide-tone-100 text-sm">
+              {data.payments.map((p) => (
+                <li key={p.reference} className="flex flex-wrap justify-between gap-x-3 py-2">
+                  <span>{date(p.paid_at || p.created_at)} · {p.plan_name}</span>
+                  <span>{p.currency} {p.amount.toLocaleString()} · <span className={p.status === 'success' ? 'text-green-700' : 'text-muted'}>{p.status}</span></span>
+                </li>
+              ))}
+            </ul>
+          </Block>
+        </>
+      )}
+    </Modal>
   );
 }
 
-/**
- * Naoa staff's console. Shows accounts, weddings, plans, payments and counts —
- * never a wedding's content, which stays private to its own people.
- */
-export default function Console() {
-  const navigate = useNavigate();
+function ConsolePage() {
   const queryClient = useQueryClient();
-  const { isAuthenticated, loading, user } = useAuth();
   const [tab, setTab] = useState('overview');
   const [dialog, setDialog] = useState(null);
+  const [accountId, setAccountId] = useState(null);
 
-  useEffect(() => {
-    if (!loading && !isAuthenticated) navigate('/sign-in', { replace: true });
-  }, [loading, isAuthenticated, navigate]);
+  // What the kit's DashboardShell sets for a wedding's dashboard: its colours, and no
+  // sidebar for the floating bar to make room for. Before paint, so the colours don't flash.
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.classList.add('admin-theme');
+    root.style.setProperty('--okjt-sidebar-w', '0px');
+    return () => {
+      root.classList.remove('admin-theme');
+      root.style.removeProperty('--okjt-sidebar-w');
+    };
+  }, []);
+  useGlassToolbar();
 
-  if (loading || !isAuthenticated) return null;
-  if (!user?.is_superadmin) {
-    return <div className="grid min-h-dvh place-items-center bg-paper p-6 text-soft">The console is for Naoa staff.</div>;
-  }
+  const accounts = useAccounts(tab === 'accounts', setDialog, setAccountId);
+  const weddings = useWeddings(tab === 'weddings', setDialog);
+  const payments = usePayments(tab === 'payments');
+  const audit = useAudit(tab === 'audit');
+  const { children, ...section } = {
+    overview: { children: <Overview /> },
+    accounts,
+    weddings,
+    payments,
+    site: { children: <SiteImages /> },
+    contributions: { children: <Contributions /> },
+    storefronts: { children: <Storefronts /> },
+    audit,
+  }[tab];
 
   const closeDialog = (done) => {
     setDialog(null);
@@ -391,33 +397,45 @@ export default function Console() {
   };
 
   return (
-    <div className="min-h-dvh bg-paper px-4 py-8 font-sans text-ink sm:px-6">
+    <div className="min-h-dvh px-4 py-6 font-sans text-ink sm:px-6" style={{ background: 'var(--naoa-page) fixed' }}>
       <div className="mx-auto max-w-6xl">
-        <Link to="/weddings" className="inline-flex items-center gap-2 text-sm text-muted hover:text-body"><ArrowLeft className="h-4 w-4" /> Back</Link>
-        <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
-          <div className="text-3xl font-semibold tracking-tight">Naoa console</div>
-          <div className="flex items-center gap-1.5 text-xs text-muted"><Lock className="h-3.5 w-3.5" /> Counts only — weddings’ guests, messages and photos stay private to them</div>
-        </div>
-        <nav className="mt-6 flex gap-1 overflow-x-auto border-b border-line" aria-label="Console sections">
-          {TABS.map(([id, label]) => (
-            <button key={id} type="button" onClick={() => setTab(id)} aria-current={tab === id ? 'page' : undefined}
-              className={`whitespace-nowrap border-b-2 px-3 py-2 text-sm ${tab === id ? 'border-body font-semibold text-ink' : 'border-transparent text-muted'}`}>
-              {label}
-            </button>
-          ))}
-        </nav>
-        <div className="mt-6">
-          {tab === 'overview' && <Overview />}
-          {tab === 'accounts' && <Accounts openDialog={setDialog} />}
-          {tab === 'weddings' && <Weddings openDialog={setDialog} />}
-          {tab === 'payments' && <Payments />}
-          {tab === 'site' && <SiteImages />}
-          {tab === 'contributions' && <Contributions />}
-          {tab === 'storefronts' && <Storefronts />}
-          {tab === 'audit' && <Audit />}
-        </div>
+        <Page
+          title="Naoa console"
+          chromeHeight="3rem"
+          hero={(
+            <AdminPageHero
+              title="Naoa console"
+              description="Counts only. Weddings’ guests, messages and photos stay private to them."
+              breadcrumb={[{ label: 'Your weddings', path: '/weddings' }, { label: 'Console' }]}
+            />
+          )}
+          panel={{ id: 'console', title: 'Console', namesOnly: true, items: TABS, activeId: tab, onChange: setTab }}
+          {...section}
+        >
+          {children}
+        </Page>
       </div>
+      {accountId && <AccountDialog key={accountId} id={accountId} hidden={Boolean(dialog)} onClose={() => setAccountId(null)} openDialog={setDialog} />}
       {dialog && <ReasonDialog key={dialog.title} dialog={dialog} onClose={closeDialog} />}
     </div>
   );
+}
+
+/**
+ * Naoa staff's console. Shows accounts, weddings, plans, payments and counts —
+ * never a wedding's content, which stays private to its own people.
+ */
+export default function Console() {
+  const navigate = useNavigate();
+  const { isAuthenticated, loading, user } = useAuth();
+
+  useEffect(() => {
+    if (!loading && !isAuthenticated) navigate('/sign-in', { replace: true });
+  }, [loading, isAuthenticated, navigate]);
+
+  if (loading || !isAuthenticated) return null;
+  if (!user?.is_superadmin) {
+    return <div className="grid min-h-dvh place-items-center bg-paper p-6 text-soft">The console is for Naoa staff.</div>;
+  }
+  return <ConsolePage />;
 }

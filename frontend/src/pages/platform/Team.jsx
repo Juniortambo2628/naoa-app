@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-hot-toast';
-import { Button, Modal } from '@okjt/ui';
+import { Button, Modal, confirmAction } from '@okjt/ui';
 import { ArrowLeft, Copy, Loader2, UserPlus } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { teamService } from '../../services/api';
@@ -152,7 +152,12 @@ export default function Team() {
 
   const weddingName = (id) => data?.weddings.find((w) => w.id === id)?.name;
   const remove = async (member) => {
-    if (!window.confirm(`Remove ${member.name} from your team? They lose access to all of ${data.account.name}’s weddings.`)) return;
+    if (!await confirmAction({
+      title: `Remove ${member.name} from your team?`,
+      message: `They lose access to all of ${data.account.name}’s weddings.`,
+      confirmLabel: 'Remove',
+      tone: 'danger',
+    })) return;
     try {
       await teamService.remove(member.id);
       toast.success(`${member.name} is no longer on your team`);

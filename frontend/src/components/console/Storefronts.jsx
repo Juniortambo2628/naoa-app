@@ -50,11 +50,11 @@ export default function Storefronts() {
         ))}
       </div>
       {!data ? <div className="flex items-center gap-2 py-8 text-muted"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</div> : (
-        <ul className="mt-4 divide-y divide-tint rounded-2xl border border-line bg-white">
+        <ul className="mt-4 divide-y divide-tint">
           {data.map((s) => {
             const cr12 = s.verifications.find((v) => v.check === 'brs_cr12');
             return (
-              <li key={s.id} className="px-4 py-4">
+              <li key={s.id} className="py-4">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span className={`rounded-full px-2 py-0.5 font-medium ${STATUS_STYLE[s.status]}`}>{STATUS_LABEL[s.status] ?? s.status}</span>
                   <span className="font-medium text-body">{s.name}</span>
