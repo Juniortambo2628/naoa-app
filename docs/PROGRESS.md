@@ -82,3 +82,7 @@ A guest who hasn't answered can ask, under the RSVP form, for one reminder: they
 - [x] Design Tools in five parts (Design, Colours, Words, Items, Page; `components/admin/designer/`). Picking something on the card opens its tools under it. A colour combination now changes the words too
 - [x] The floating bar on one row: Add, View, which card, and Download are menus (`ToolbarMenu`)
 - [x] Frame and Snap to Grid switches that did nothing now work
+
+## Errors in the browser are written down (31 December 2026)
+
+- [x] A page that breaks on someone's phone now leaves a line on Naoa's own server, in `backend/storage/logs/client-errors-*.log`, for 7 days: the error, the page and the kind of browser. No names or emails; the wedding's address (it usually holds the couple's names) and guests' codes are taken out (`Api\ClientErrorController`, over the kit's). Nothing is sent from the pages emailed links and Google open (`utils/errorReports.js`, `config/okjt.php`). Tests: `ClientErrorTest`, `errorReports.test.js`

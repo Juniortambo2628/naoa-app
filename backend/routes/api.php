@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\BookingController;
 use App\Http\Controllers\Api\BudgetController;
 use App\Http\Controllers\Api\CalendarController;
 use App\Http\Controllers\Api\CheckInController;
+use App\Http\Controllers\Api\ClientErrorController;
 use App\Http\Controllers\Api\CollaborationController;
 use App\Http\Controllers\Api\ConsoleContributionController;
 use App\Http\Controllers\Api\ConsoleController;
@@ -77,6 +78,8 @@ Route::get('/plans', [BillingController::class, 'plans']);
 // Which pictures Naoa's own public pages show (set in the console)
 Route::get('/site/photos', [SitePhotosController::class, 'index'])->middleware('throttle:600,1,public-read');
 Route::post('/paystack/webhook', [BillingController::class, 'webhook']);
+// Errors in a visitor's browser: a 7-day log with no names, emails or codes
+Route::post('/client-errors', [ClientErrorController::class, 'store'])->middleware('throttle:30,1,client-errors');
 
 // Payment Level 1 (gated, off by default): Safaricom's answer to an M-Pesa
 // prompt, the OKJT kit's. Answered while the switch is off too, since a
